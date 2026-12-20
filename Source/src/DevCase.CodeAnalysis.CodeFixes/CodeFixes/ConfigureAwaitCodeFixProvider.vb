@@ -230,6 +230,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.CodeFixes
             Dim parameterName As String = method.Parameters(0).Name
             Dim namedMethod As IMethodSymbol = Await ConfigureAwaitCodeFixProvider.GetConfiguredMethodAsync(document, root, awaitExpression,
                                                                                                              parameterName, cancellationToken).ConfigureAwait(False)
+#Disable Warning IDE0046 ' Convert to conditional expression
             If namedMethod IsNot Nothing AndAlso
                String.Equals(method.OriginalDefinition.GetDocumentationCommentId(), namedMethod.OriginalDefinition.GetDocumentationCommentId(), StringComparison.Ordinal) AndAlso
                method.ContainingAssembly.Identity.Equals(namedMethod.ContainingAssembly.Identity) Then
@@ -237,6 +238,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.CodeFixes
             End If
 
             Return (method, Nothing)
+#Enable Warning IDE0046 ' Convert to conditional expression
         End Function
 
         ''' <summary>
@@ -331,6 +333,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.CodeFixes
 
             Dim originalResult As IMethodSymbol = model.GetAwaitExpressionInfo(awaitExpression, cancellationToken).GetResultMethod
             Dim candidateResult As IMethodSymbol = candidateModel.GetAwaitExpressionInfo(candidateAwait, cancellationToken).GetResultMethod
+#Disable Warning IDE0046 ' Convert to conditional expression
             If method Is Nothing OrElse method.IsStatic OrElse method.Parameters.Length <> 1 OrElse
                method.Parameters(0).Type.SpecialType <> SpecialType.System_Boolean OrElse
                UtilSpeculativeBinding.ReferencesEnclosingMember(candidateModel, candidateAwait.Expression.SpanStart, method) OrElse
@@ -343,6 +346,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.CodeFixes
             End If
 
             Return method
+#Enable Warning IDE0046 ' Convert to conditional expression
         End Function
 
         ''' <summary>
