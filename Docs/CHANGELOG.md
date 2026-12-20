@@ -1,12 +1,19 @@
 # DevCase VB.NET Code Analysis Change Log 📋
 
-## v1.0.9 *(current)* 🆕
+## v1.0.10 *(current)* 🆕
 
-### Fixed false positives that could introduce recursion
+### Changes
+
+- **DCA050**: the diagnostic now explicitly offers a safe alternative to adding a guard clause: *"Consider adding a guard clause for parameter '{0}' of '{1}', or rewriting the method to safely handle invalid argument values"*. Updated the description and rule documentation to explain both options. The detection logic, severity and code fix are unchanged.
+
+### Fixes: prevent code fixes from introducing recursion
 
 - **DCA001, DCA009, DCA026, DCA049, DCA059, DCA071**: do not redirect calls to their own enclosing configuration, string comparison, encoding, character, generic or cancellation-token overload.
 - **DCA022, DCA056, DCA073, DCA074, DCA079, DCA081**: do not suggest replacing collection operations with an enclosing indexer, property getter or lookup method. This prevents recursive implementations when a custom collection implements one operation in terms of another.
-- Added a shared semantic guard that compares original method definitions (including generic constructions, reduced extension methods and property getters), and regression tests with non-recursive positive controls for all twelve rules, plus Fix All regressions for DCA059 and DCA071.
+- **DCA059**: preserve forwarding overloads such as `GetAllMethods(Of T)` calling `GetAllMethods(GetType(T), ...)`, instead of suggesting a call to the enclosing generic method itself.
+- Added a shared semantic guard that compares original method definitions (including generic constructions, reduced extension methods and property getters).
+
+## v1.0.9 🔖
 
 ### 🧰 26 new rules: Microsoft's modern code-quality rules, for .NET Framework
 

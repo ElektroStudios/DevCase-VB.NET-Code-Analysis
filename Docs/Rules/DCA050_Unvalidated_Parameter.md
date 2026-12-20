@@ -11,7 +11,9 @@ Reports parameters of public and protected methods and constructors that are use
 
 ## 💡 Why
 
-A public method can be called by any code, with any argument. Without a guard clause, an invalid argument fails **later and far from the cause**: a `NullReferenceException` deep inside the method, or a silently wrong result for an `Enum` value that does not exist (`CType(99, RegistryScope)`). A guard clause fails **immediately**, with an exception that names the parameter, and documents the contract of the method.
+A public method can be called by any code, with any argument. An unhandled invalid argument can fail **later and far from the cause**: a `NullReferenceException` deep inside the method, or a silently wrong result for an `Enum` value that does not exist (`CType(99, RegistryScope)`). A guard clause fails **immediately**, with an exception that names the parameter, and documents the contract of the method. Alternatively, rewrite the method to handle those values safely when accepting them is part of its intended contract.
+
+**Diagnostic message:** *"Consider adding a guard clause for parameter '{0}' of '{1}', or rewriting the method to safely handle invalid argument values"*. The offered code fix inserts a guard clause; alternatively, the method can be rewritten to safely handle such values according to its intended behavior.
 
 ## 🔎 Detection
 

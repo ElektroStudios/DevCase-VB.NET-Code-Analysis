@@ -176,3 +176,7 @@ DCA081 | Performance | Info | TryGetValueAnalyzer
 DCA082 | Performance | Info | IndexOfZeroAnalyzer
 DCA083 | Style | Info | SubstringLengthAnalyzer
 DCA084 | Performance | Info | ConstantArrayArgumentAnalyzer
+
+## Release 1.0.10
+
+; No new, removed or reclassified rules in this release.

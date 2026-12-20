@@ -84,6 +84,27 @@ End Class
 #Region " Test Methods "
 
         ''' <summary>
+        ''' Verifies that rule DCA050 suggests both a guard clause and a safe alternative implementation.
+        ''' </summary>
+        '''
+        ''' <returns>
+        ''' A <see cref="Task"/> that represents the asynchronous test.
+        ''' </returns>
+        <Fact>
+        Public Async Function Message_SuggestsBothWaysToHandleInvalidArguments() As Task
+            Dim diagnostics As ImmutableArray(Of Diagnostic) = Await AnalyzerTestHost.VerifyAnalyzerAsync(Analyzer, "
+Public Class C
+    Public Function GetLength([|value|] As String) As Integer
+        Return value.Length
+    End Function
+End Class
+").ConfigureAwait(True)
+
+            Assert.Equal("Consider adding a guard clause for parameter 'value' of 'C.GetLength', or rewriting the method to safely handle invalid argument values",
+                 diagnostics(0).GetMessage(Globalization.CultureInfo.InvariantCulture))
+        End Function
+
+        ''' <summary>
         ''' Verifies that rule DCA050 reports unvalidated Enum, String and reference parameters of public and protected methods and constructors.
         ''' </summary>
         '''

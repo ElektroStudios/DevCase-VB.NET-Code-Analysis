@@ -680,11 +680,11 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
         Public Shared ReadOnly UnvalidatedParameter As New DiagnosticDescriptor(
             id:=DiagnosticIds.UnvalidatedParameter,
             title:="Parameter of an externally visible method is not validated",
-            messageFormat:="Add a guard clause for parameter '{0}' of '{1}'",
+            messageFormat:="Consider adding a guard clause for parameter '{0}' of '{1}', or rewriting the method to safely handle invalid argument values",
             category:=DevCaseDescriptors.CategoryDesign,
             defaultSeverity:=DiagnosticSeverity.Info,
             isEnabledByDefault:=True,
-            description:="Externally visible methods can be called with any argument. Without a guard clause, Nothing or an undefined Enum value fails later, far from the cause, with a NullReferenceException or a wrong result. A guard clause fails immediately with an exception that names the parameter.")
+            description:="Externally visible methods can be called with any argument. An unhandled Nothing or undefined Enum value can cause an exception or an incorrect result. Add a guard clause to reject invalid arguments early with an exception that names the parameter, or rewrite the method to handle such values safely.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.DiscardedAwaiter"/>.
