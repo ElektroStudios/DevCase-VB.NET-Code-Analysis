@@ -77,12 +77,12 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
         ''' </summary>
         Public Shared ReadOnly MissingConfigureAwait As New DiagnosticDescriptor(
             id:=DiagnosticIds.MissingConfigureAwait,
-            title:="Await expression is missing ConfigureAwait(False)",
-            messageFormat:="Add 'ConfigureAwait(False)' to this awaited task to avoid deadlocks",
+            title:="Await expression is missing ConfigureAwait",
+            messageFormat:="Explicitly specify 'ConfigureAwait(True)' or 'ConfigureAwait(False)' for this awaited expression",
             category:=DevCaseDescriptors.CategoryReliability,
             defaultSeverity:=DiagnosticSeverity.Warning,
             isEnabledByDefault:=True,
-            description:="Reusable library code must not capture the synchronization context. Every awaited task-like value that exposes a ConfigureAwait(Boolean) method must be configured explicitly.")
+            description:="Explicitly configuring an awaited expression communicates whether its continuation should attempt to resume on the captured context. For Task and ValueTask, ConfigureAwait(True) keeps the current behavior, while ConfigureAwait(False) is appropriate when context capture is unnecessary. Equivalent of CA2007.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.TaskResultAccess"/>.

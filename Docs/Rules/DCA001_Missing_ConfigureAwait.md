@@ -1,23 +1,26 @@
-# ⏳ DCA001 — Missing `ConfigureAwait(False)`
+# ⏳ DCA001 — Await expression is missing `ConfigureAwait`
 
 Reports `Await` expressions whose awaited value exposes a `ConfigureAwait(Boolean)` method but is not configured.
 
 - **Severity:** Warning
 - **Category:** Reliability
-- **Code fix:** ✔️ Injects `.ConfigureAwait(False)`
-- **Configuration:** `devcase_analyzers.configure_await_named_argument = true` emits `ConfigureAwait(continueOnCapturedContext:=False)`
+- **Code fix:** ✔️ Adds `.ConfigureAwait(True)` (keeps the current behavior for standard tasks) or `.ConfigureAwait(False)`
+- **Equivalent to:** Microsoft [CA2007](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2007) *"Do not directly await a Task"*
+- **Configuration:** `devcase_analyzers.configure_await_named_argument = true` emits the named Boolean argument for either action
 
 ---
 
 ## 💡 Why
 
-Reusable library code must not capture the caller's synchronization context. If a consumer blocks synchronously on the returned task (typical in UI or legacy ASP.NET code), a continuation that tries to resume on the captured context deadlocks. Configuring every `Await` with `False` also avoids unnecessary context switches.
+An explicit `ConfigureAwait` call makes the intended continuation behavior visible. For standard `Task` and `ValueTask` awaitables, `True` preserves the default behavior: the continuation attempts to resume on the captured context, when applicable. This is often necessary for code that updates WinForms or WPF controls. `False` avoids that attempt and is generally suitable for application-independent library code when context capture is unnecessary; it can reduce overhead and help avoid certain deadlocks. It does not guarantee a different thread or prevent every deadlock.
+
+DCA001 remains enabled by default on both .NET Framework and modern .NET because CA2007 is not enabled by default. DCA001 also recognizes custom awaitables exposing `ConfigureAwait(Boolean)` and supports named arguments in its fixes. If CA2007 is enabled separately, disable one of the two rules to avoid duplicate diagnostics.
 
 ## 🔎 Detection
 
-The analyzer first applies a fast syntactic check (the awaited expression already ends with `.ConfigureAwait(...)`), then asks the semantic model whether the awaited type, or one of its base types or generic constraints, declares an instance `ConfigureAwait(Boolean)` method. That excludes awaitables that cannot be configured (no false positives, no uncompilable fixes).
+The analyzer first applies a fast syntactic check (the awaited expression already ends with `.ConfigureAwait(...)`), then asks the semantic model whether the awaited type, or one of its base types or generic constraints, declares an instance `ConfigureAwait(Boolean)` method. That excludes awaitables that do not expose this method. The code fix also validates that the replacement binds and remains awaitable.
 
-A custom awaitable is not reported inside its own `ConfigureAwait` implementation if appending `ConfigureAwait(False)` would call that implementation recursively.
+A custom awaitable is not reported inside its own `ConfigureAwait` implementation if appending `ConfigureAwait(True)` or `ConfigureAwait(False)` would call that implementation recursively. A replacement that cannot be validated is not offered.
 
 ## ❌ Non-compliant
 
@@ -49,12 +52,25 @@ Await configured                                   ' Already configured.
 
 ## 🔧 Code fix
 
+Two independent actions are offered, in this order, for standard tasks:
+
+1. `Add '.ConfigureAwait(True)' (keeps the current behavior)` — makes the default explicit.
+2. `Add '.ConfigureAwait(False)'` — changes the context-capture policy deliberately.
+
+For custom awaitables, the first action is not labeled as behavior-preserving unless the standard task methods are actually used: the semantics of a custom implementation cannot be inferred from its Boolean parameter alone.
+
+Both actions support Fix All in the document, project and solution. The selected Boolean value is used consistently, already configured expressions remain untouched, and nested `Await` expressions are handled in the same pass.
+
 ```vb
 ' Before
 Await Task.Delay(1) ' keep this comment
 Return Await GetValueAsync() + 1
 
-' After
+' After (keeps the current behavior)
+Await Task.Delay(1).ConfigureAwait(True) ' keep this comment
+Return Await GetValueAsync().ConfigureAwait(True) + 1
+
+' Alternatively, choose False when context capture is unnecessary.
 Await Task.Delay(1).ConfigureAwait(False) ' keep this comment
 Return Await GetValueAsync().ConfigureAwait(False) + 1
 ```
@@ -82,8 +98,11 @@ devcase_analyzers.configure_await_named_argument = true
 ```
 
 ```vb
+Await Task.Delay(1).ConfigureAwait(continueOnCapturedContext:=True)
 Await Task.Delay(1).ConfigureAwait(continueOnCapturedContext:=False)
 ```
+
+For custom awaitables, the fix uses the actual parameter name when it binds to the same overload; otherwise it retains a positional argument.
 
 ## 🔕 How to disable
 
@@ -109,11 +128,11 @@ To keep the rule but change how it is shown, use `suggestion`, `warning` or `err
 **A type or member**: with an attribute:
 
 ```vb
-<System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "DCA001:Await expression is missing ConfigureAwait(False)", Justification:="Reason.")>
+<System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "DCA001:Await expression is missing ConfigureAwait", Justification:="Reason.")>
 ```
 
 **The whole project, from code**: in a `GlobalSuppressions.vb` file:
 
 ```vb
-<Assembly: System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "DCA001:Await expression is missing ConfigureAwait(False)", Justification:="Reason.", Scope:="module")>
+<Assembly: System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "DCA001:Await expression is missing ConfigureAwait", Justification:="Reason.", Scope:="module")>
 ```

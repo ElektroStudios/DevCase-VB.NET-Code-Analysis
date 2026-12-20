@@ -12,7 +12,7 @@ indent_size = 4
 # legacy P/Invoke flag enums. Enable it per project (or per folder) with:
 # devcase_analyzers.dca010_enabled = true
 
-# DCA001 code fix: emit ConfigureAwait(continueOnCapturedContext:=False) instead of ConfigureAwait(False).
+# DCA001 code fixes: emit a named Boolean argument for either ConfigureAwait(True) or ConfigureAwait(False).
 # devcase_analyzers.configure_await_named_argument = true
 
 # DCA006 code fix: namespace used to wrap types declared in the global namespace.

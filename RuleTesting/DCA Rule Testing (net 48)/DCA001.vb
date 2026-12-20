@@ -17,7 +17,7 @@ Imports System.Threading.Tasks
 Namespace DCA_Rule_Testing
 
     ''' <summary>
-    ''' DCA001: Missing ConfigureAwait(False).
+    ''' DCA001: Await expression is missing ConfigureAwait.
     ''' </summary>
     '''
     ''' <remarks>
@@ -25,7 +25,11 @@ Namespace DCA_Rule_Testing
     ''' Expected: DCA001 (Warning) on the <c>Await</c> of <c>Task.Delay(1)</c>, which is not configured.
     ''' </para>
     ''' <para>
-    ''' Code fix (Ctrl+.): <c>Await Task.Delay(1).ConfigureAwait(False)</c>.
+    ''' Equivalent to Microsoft CA2007 (Do not directly await a Task).
+    ''' </para>
+    ''' <para>
+    ''' Code fixes (Ctrl+.): <c>Await Task.Delay(1).ConfigureAwait(True)</c> (keeps the current behavior)
+    ''' or <c>Await Task.Delay(1).ConfigureAwait(False)</c>. Both support Fix All.
     ''' </para>
     ''' </remarks>
     Public NotInheritable Class DCA001

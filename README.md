@@ -97,7 +97,7 @@ Why keep fixing the same mistakes by hand when the compiler platform can point a
 
 | ID | Rule | Severity | Category | Code fix |
 | :---: | :--- | :---: | :---: | :---: |
-| [`DCA001`](Docs/Rules/DCA001_Missing_ConfigureAwait.md) | ⏳ [Missing `ConfigureAwait(False)`](Docs/Rules/DCA001_Missing_ConfigureAwait.md) | Warning | Reliability | ✔️ |
+| [`DCA001`](Docs/Rules/DCA001_Missing_ConfigureAwait.md) | ⏳ [Await expression is missing `ConfigureAwait`](Docs/Rules/DCA001_Missing_ConfigureAwait.md) | Warning | Reliability | ✔️ (×2) |
 | [`DCA002`](Docs/Rules/DCA002_Task_Result.md) | 🧱 [Blocking `.Result` on a task](Docs/Rules/DCA002_Task_Result.md) | Warning | Reliability | ✔️ |
 | [`DCA003`](Docs/Rules/DCA003_Silent_Guard_Clause.md) | 🤫 [Silent guard clause](Docs/Rules/DCA003_Silent_Guard_Clause.md) | Info | Reliability | ✔️ |
 | [`DCA004`](Docs/Rules/DCA004_Missing_Option_Statements.md) | 📜 [Required `Option` settings not in effect](Docs/Rules/DCA004_Missing_Option_Statements.md) | Warning | Style | ✔️ |
@@ -260,7 +260,7 @@ All the options are set in an `.editorconfig` file (or a global analyzer configu
 # DCA010 (disabled by default because of legacy P/Invoke flag enums).
 devcase_analyzers.dca010_enabled = true
 
-# DCA001 code fix: emit ConfigureAwait(continueOnCapturedContext:=False).
+# DCA001 code fixes: emit the named Boolean argument for ConfigureAwait(True) or ConfigureAwait(False).
 devcase_analyzers.configure_await_named_argument = true
 
 # DCA006 code fix: namespace used to wrap types declared in the global namespace.

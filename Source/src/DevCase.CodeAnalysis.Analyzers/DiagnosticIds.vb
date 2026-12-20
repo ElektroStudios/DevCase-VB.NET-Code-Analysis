@@ -18,7 +18,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
 #Region " Constants "
 
         ''' <summary>
-        ''' The identifier of the rule that reports <see langword="Await"/> expressions lacking <c>ConfigureAwait(False)</c>.
+        ''' The identifier of the rule that reports <see langword="Await"/> expressions lacking an explicit <c>ConfigureAwait</c> call.
         ''' </summary>
         Public Const MissingConfigureAwait As String = "DCA001"
 

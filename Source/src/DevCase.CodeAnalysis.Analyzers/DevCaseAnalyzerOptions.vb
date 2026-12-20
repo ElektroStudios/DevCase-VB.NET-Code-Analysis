@@ -27,7 +27,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
     ''' [*.vb]
     ''' # Enables rule DCA010 (disabled by default because of legacy P/Invoke flag enums).
     ''' devcase_analyzers.dca010_enabled = true
-    ''' # Injects ConfigureAwait(continueOnCapturedContext:=False) instead of ConfigureAwait(False).
+    ''' # Uses the named Boolean parameter in both ConfigureAwait code fixes.
     ''' devcase_analyzers.configure_await_named_argument = true
     ''' # The match timeout (milliseconds) added by the DCA017 code fix.
     ''' devcase_analyzers.dca017_timeout_ms = 30000
@@ -49,7 +49,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
 
         ''' <summary>
         ''' The option key that makes the <see cref="DiagnosticIds.MissingConfigureAwait"/> code fix
-        ''' emit the <c>continueOnCapturedContext:=</c> named argument (default: <see langword="False"/>).
+        ''' emit the named Boolean argument (normally <c>continueOnCapturedContext:=</c>) (default: <see langword="False"/>).
         ''' </summary>
         Public Const ConfigureAwaitNamedArgumentKey As String = "devcase_analyzers.configure_await_named_argument"
 

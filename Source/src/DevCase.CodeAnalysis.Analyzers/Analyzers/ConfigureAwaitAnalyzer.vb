@@ -95,10 +95,9 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
 
             Dim model As SemanticModel = context.SemanticModel
             Dim position As Integer = awaitedExpression.SpanStart
-            Dim includeNamedParameter As Boolean = DevCaseAnalyzerOptions.GetBoolean(context.Options.AnalyzerConfigOptionsProvider, context.Node.SyntaxTree,
-                                                                                     DevCaseAnalyzerOptions.ConfigureAwaitNamedArgumentKey, defaultValue:=False)
-            Dim argument As String = If(includeNamedParameter, "continueOnCapturedContext:=False", "False")
-            Dim replacement As String = $"{UtilAnalyzerSyntax.GetReceiverText(awaitedExpression)}.ConfigureAwait({argument})"
+            ' Both Boolean literals bind to the same overload. Use the positional form so the
+            ' recursion guard also works for custom awaitables with a different parameter name.
+            Dim replacement As String = $"{UtilAnalyzerSyntax.GetReceiverText(awaitedExpression)}.ConfigureAwait(True)"
             If UtilSpeculativeBinding.ReferencesEnclosingMember(model, position, UtilSpeculativeBinding.GetSymbol(model, position, replacement)) Then
                 Exit Sub
             End If
