@@ -12,7 +12,9 @@ Reports `Await` expressions whose awaited value exposes a `ConfigureAwait(Boolea
 
 ## 💡 Why
 
-An explicit `ConfigureAwait` call makes the intended continuation behavior visible. For standard `Task` and `ValueTask` awaitables, `True` preserves the default behavior: the continuation attempts to resume on the captured context, when applicable. This is often necessary for code that updates WinForms or WPF controls. `False` avoids that attempt and is generally suitable for application-independent library code when context capture is unnecessary; it can reduce overhead and help avoid certain deadlocks. It does not guarantee a different thread or prevent every deadlock.
+When an incomplete `Task` or `ValueTask` is awaited, the continuation normally attempts to resume on the current synchronization context or a non-default task scheduler, if present. Capturing the context unnecessarily can incur overhead and contribute to deadlocks when the context is blocked waiting for the asynchronous operation to complete.
+
+Calling `ConfigureAwait(True)` explicitly preserves the default behavior for these standard awaitables. This is appropriate when the continuation needs the captured context, such as when updating WinForms or WPF controls, or when the default behavior is intentional. Calling `ConfigureAwait(False)` avoids capturing that context and is often appropriate in reusable library code. It does not guarantee a different thread or prevent every deadlock.
 
 DCA001 remains enabled by default on both .NET Framework and modern .NET because CA2007 is not enabled by default. DCA001 also recognizes custom awaitables exposing `ConfigureAwait(Boolean)` and supports named arguments in its fixes. If CA2007 is enabled separately, disable one of the two rules to avoid duplicate diagnostics.
 

@@ -82,7 +82,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryReliability,
             defaultSeverity:=DiagnosticSeverity.Warning,
             isEnabledByDefault:=True,
-            description:="Explicitly configuring an awaited expression communicates whether its continuation should attempt to resume on the captured context. For Task and ValueTask, ConfigureAwait(True) keeps the current behavior, while ConfigureAwait(False) is appropriate when context capture is unnecessary. Equivalent of CA2007.")
+            description:="When an incomplete Task or ValueTask is awaited, the continuation normally attempts to resume on the current synchronization context or a non-default task scheduler, if present. Capturing the context unnecessarily can incur overhead and contribute to deadlocks when the context is blocked waiting for the asynchronous operation to complete. Use ConfigureAwait(True) when the default behavior is intentional or the continuation needs the captured context (for example, to access UI controls), and ConfigureAwait(False) when context capture is unnecessary, as is often the case in reusable library code.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.TaskResultAccess"/>.
@@ -142,7 +142,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryDesign,
             defaultSeverity:=DiagnosticSeverity.Info,
             isEnabledByDefault:=True,
-            description:="Top-level types must not live in the global namespace: declare them inside an explicit Namespace block. Not reported when the project RootNamespace is set, because the types already belong to it. Equivalent of CA1050, for .NET Framework projects.")
+            description:="Top-level types must not live in the global namespace: declare them inside an explicit Namespace block. Not reported when the project RootNamespace is set, because the types already belong to it. This rule applies only to .NET Framework projects.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.MissingXmlDocumentation"/>.
@@ -287,7 +287,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategorySecurity,
             defaultSeverity:=DiagnosticSeverity.Warning,
             isEnabledByDefault:=True,
-            description:="A regular expression with catastrophic backtracking evaluated against malicious or unexpectedly large input can run for minutes or forever (Regular expression Denial of Service, CWE-1333). Pass a match timeout to the Regex constructor or to the static Regex methods; RegexMatchTimeoutException is thrown when it expires. Equivalent to SonarQube rule S6444.",
+            description:="A regular expression with catastrophic backtracking evaluated against malicious or unexpectedly large input can run for minutes or forever (Regular expression Denial of Service, CWE-1333). Pass a match timeout to the Regex constructor or to the static Regex methods; RegexMatchTimeoutException is thrown when it expires.",
             helpLinkUri:="https://learn.microsoft.com/dotnet/standard/base-types/best-practices-regex#use-time-out-values")
 
         ''' <summary>
@@ -300,7 +300,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryReliability,
             defaultSeverity:=DiagnosticSeverity.Info,
             isEnabledByDefault:=True,
-            description:="A DateTime created without a DateTimeKind has the kind Unspecified, which ToUniversalTime and ToLocalTime treat as local time and serializers handle inconsistently. Stating the kind (Unspecified, Utc or Local) documents what the value represents. Equivalent to SonarQube rule S6562.")
+            description:="A DateTime created without a DateTimeKind has the kind Unspecified, which ToUniversalTime and ToLocalTime treat as local time and serializers handle inconsistently. Stating the kind (Unspecified, Utc or Local) documents what the value represents.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.DateTimeParseWithoutProvider"/>.
@@ -312,7 +312,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryGlobalization,
             defaultSeverity:=DiagnosticSeverity.Info,
             isEnabledByDefault:=True,
-            description:="DateTime, DateTimeOffset, TimeSpan, DateOnly and TimeOnly parsing methods without an IFormatProvider depend on the regional settings of the machine: the same text can produce a different value or fail on another computer. Equivalent to SonarQube rule S6580.")
+            description:="DateTime, DateTimeOffset, TimeSpan, DateOnly and TimeOnly parsing methods without an IFormatProvider depend on the regional settings of the machine: the same text can produce a different value or fail on another computer.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.FlagsEnumWithoutNone"/>.
@@ -336,7 +336,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryPerformance,
             defaultSeverity:=DiagnosticSeverity.Info,
             isEnabledByDefault:=True,
-            description:="List(Of T), arrays and ImmutableList(Of T) provide Find, Exists and TrueForAll methods that are faster than the equivalent LINQ FirstOrDefault, Any and All extensions with a predicate. Equivalent to SonarQube rules S6602, S6603 and S6605.")
+            description:="List(Of T), arrays and ImmutableList(Of T) provide Find, Exists and TrueForAll methods that are faster than the equivalent LINQ FirstOrDefault, Any and All extensions with a predicate.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.LinqInsteadOfIndexer"/>.
@@ -348,7 +348,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryPerformance,
             defaultSeverity:=DiagnosticSeverity.Info,
             isEnabledByDefault:=True,
-            description:="Arrays, strings and types that implement IList(Of T) or IReadOnlyList(Of T) (List(Of T), Collection(Of T), ReadOnlyCollection(Of T), ImmutableArray(Of T)...) can be indexed directly; First, Last and ElementAt go through LINQ type checks and interface calls, and Last enumerates the whole sequence on strings and IReadOnlyList(Of T) types. Equivalent of SonarQube S6608 and CA1826 (in modern .NET projects, the types that CA1826 reports are left to it).")
+            description:="Arrays, strings and types that implement IList(Of T) or IReadOnlyList(Of T) (List(Of T), Collection(Of T), ReadOnlyCollection(Of T), ImmutableArray(Of T)...) can be indexed directly; First, Last and ElementAt go through LINQ type checks and interface calls, and Last enumerates the whole sequence on strings and IReadOnlyList(Of T) types. On modern .NET, IReadOnlyList(Of T) types that do not implement IList(Of T) are excluded.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.InvertedComparison"/>.
@@ -360,7 +360,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryStyle,
             defaultSeverity:=DiagnosticSeverity.Info,
             isEnabledByDefault:=True,
-            description:="Negating a comparison is harder to read than using the inverse operator: 'Not (a = b)' is 'a <> b'. Relational comparisons of floating-point values are not reported because they differ for NaN. Equivalent to SonarQube rule S1940.")
+            description:="Negating a comparison is harder to read than using the inverse operator: 'Not (a = b)' is 'a <> b'. Relational comparisons of floating-point values are not reported because they differ for NaN.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.RethrowOnlyCatch"/>.
@@ -372,7 +372,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryDesign,
             defaultSeverity:=DiagnosticSeverity.Warning,
             isEnabledByDefault:=True,
-            description:="A Catch block whose only statement is 'Throw' has no effect: the exception propagates exactly as it would without it. 'Throw ex' with the caught exception is reported too: it also discards the original stack trace. Catch blocks that only rethrow are reported only when no other Catch block follows them, because otherwise they prevent a later block from handling that exception. Catch blocks with a When filter or with conditional code (#If ... #End If) are not reported. Equivalent to SonarQube rule S2737.")
+            description:="A Catch block whose only statement is 'Throw' has no effect: the exception propagates exactly as it would without it. 'Throw ex' with the caught exception is reported too: it also discards the original stack trace. Catch blocks that only rethrow are reported only when no other Catch block follows them, because otherwise they prevent a later block from handling that exception. Catch blocks with a When filter or with conditional code (#If ... #End If) are not reported.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.RedundantNullCheckBeforeTypeOf"/>.
@@ -384,7 +384,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryStyle,
             defaultSeverity:=DiagnosticSeverity.Info,
             isEnabledByDefault:=True,
-            description:="'TypeOf x Is T' is False when x is Nothing, and 'TypeOf x IsNot T' is True, so a preceding 'x IsNot Nothing AndAlso' or 'x Is Nothing OrElse' adds nothing. Equivalent to SonarQube rule S4201.")
+            description:="'TypeOf x Is T' is False when x is Nothing, and 'TypeOf x IsNot T' is True, so a preceding 'x IsNot Nothing AndAlso' or 'x Is Nothing OrElse' adds nothing.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.EncodingNotSpecified"/>.
@@ -636,7 +636,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryReliability,
             defaultSeverity:=DiagnosticSeverity.Warning,
             isEnabledByDefault:=True,
-            description:="If the Try block threw an exception, an exception thrown in the Finally block replaces it: the original error and its stack trace are lost. Equivalent of CA2219, for .NET Framework projects.")
+            description:="If the Try block threw an exception, an exception thrown in the Finally block replaces it: the original error and its stack trace are lost. This rule applies only to .NET Framework projects.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.ThrowInFinalize"/>.
@@ -744,7 +744,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryPerformance,
             defaultSeverity:=DiagnosticSeverity.Info,
             isEnabledByDefault:=True,
-            description:="Every 'New T() {}' allocates a new empty array, although an empty array can never change. Array.Empty(Of T)() returns a cached instance shared by the whole application (.NET Framework 4.6 or later). Equivalent of CA1825, for .NET Framework projects.")
+            description:="Every 'New T() {}' allocates a new empty array, although an empty array can never change. Array.Empty(Of T)() returns a cached instance shared by the whole application (.NET Framework 4.6 or later). This rule applies only to .NET Framework projects.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.AnyInsteadOfEmptinessCheck"/>.
@@ -756,7 +756,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryPerformance,
             defaultSeverity:=DiagnosticSeverity.Info,
             isEnabledByDefault:=True,
-            description:="Enumerable.Any() without a predicate checks the type of the collection at run time, or creates an enumerator, to know whether it has elements. The IsEmpty, Count and Length properties answer the same question directly and state the intent more clearly. Equivalent of CA1860, for .NET Framework projects.")
+            description:="Enumerable.Any() without a predicate checks the type of the collection at run time, or creates an enumerator, to know whether it has elements. The IsEmpty, Count and Length properties answer the same question directly and state the intent more clearly. This rule applies only to .NET Framework projects.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.CollectionNameOnEnumerableParameter"/>.
@@ -780,7 +780,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryPerformance,
             defaultSeverity:=DiagnosticSeverity.Info,
             isEnabledByDefault:=True,
-            description:="StringBuilder.Append and StringBuilder.Insert have overloads for every primitive type, and Append(Char, Integer) repeats a character. Converting the argument with ToString(), or creating the string with New String(Char, Integer), allocates a temporary string that the overload avoids, with the same result. Equivalent of CA1830, for .NET Framework projects.")
+            description:="StringBuilder.Append and StringBuilder.Insert have overloads for every primitive type, and Append(Char, Integer) repeats a character. Converting the argument with ToString(), or creating the string with New String(Char, Integer), allocates a temporary string that the overload avoids, with the same result. This rule applies only to .NET Framework projects.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.GenericOverloadInsteadOfTypeArgument"/>.
@@ -792,7 +792,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryDesign,
             defaultSeverity:=DiagnosticSeverity.Info,
             isEnabledByDefault:=True,
-            description:="When the type is known at compile time (GetType(T)), the generic overload of the same method, such as Activator.CreateInstance(Of T)(), Marshal.SizeOf(Of T)() or Marshal.PtrToStructure(Of T)(ptr), returns the right type without a cast and is checked by the compiler. Equivalent of CA2263, for .NET Framework projects.")
+            description:="When the type is known at compile time (GetType(T)), the generic overload of the same method, such as Activator.CreateInstance(Of T)(), Marshal.SizeOf(Of T)() or Marshal.PtrToStructure(Of T)(ptr), returns the right type without a cast and is checked by the compiler. This rule applies only to .NET Framework projects.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.MissingDesignerSerializationConfiguration"/>.
@@ -804,7 +804,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryDesign,
             defaultSeverity:=DiagnosticSeverity.Warning,
             isEnabledByDefault:=True,
-            description:="The Windows Forms designer writes the value of every public read-write property of a component into the InitializeComponent code. A property should state how it is serialized with DesignerSerializationVisibilityAttribute, DefaultValueAttribute or a ShouldSerialize method, so the designer does not persist values (or content) by accident. Equivalent of WFO1000, for .NET Framework projects.")
+            description:="The Windows Forms designer writes the value of every public read-write property of a component into the InitializeComponent code. A property should state how it is serialized with DesignerSerializationVisibilityAttribute, DefaultValueAttribute or a ShouldSerialize method, so the designer does not persist values (or content) by accident. This rule applies only to .NET Framework projects.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.ArgumentNullExceptionForValueType"/>.
@@ -816,7 +816,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryReliability,
             defaultSeverity:=DiagnosticSeverity.Warning,
             isEnabledByDefault:=True,
-            description:="A parameter of a non-nullable value type (Integer, Date, a Structure...) can never be Nothing, so a guard that throws ArgumentNullException for it is dead code or, with 'value = Nothing', a check for the default value (0, #12:00:00 AM#...) that reports the wrong exception. Similar to CA2264, for the classic guards of .NET Framework projects.")
+            description:="A parameter of a non-nullable value type (Integer, Date, a Structure...) can never be Nothing, so a guard that throws ArgumentNullException for it is dead code or, with 'value = Nothing', a check for the default value (0, #12:00:00 AM#...) that reports the wrong exception. This rule analyzes classic exception-throwing guards in .NET Framework projects only.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.TaskContinuationOptionsAsState"/>.
@@ -828,7 +828,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryReliability,
             defaultSeverity:=DiagnosticSeverity.Warning,
             isEnabledByDefault:=True,
-            description:="TaskCompletionSource has a constructor that takes TaskCreationOptions and another that takes an Object state. A TaskContinuationOptions value binds to the state constructor: the options are stored as state and never applied (RunContinuationsAsynchronously, for example, has no effect). Equivalent of CA2247, for .NET Framework projects.")
+            description:="TaskCompletionSource has a constructor that takes TaskCreationOptions and another that takes an Object state. A TaskContinuationOptions value binds to the state constructor: the options are stored as state and never applied (RunContinuationsAsynchronously, for example, has no effect). This rule applies only to .NET Framework projects.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.EndOfStreamInAsyncMethod"/>.
@@ -840,7 +840,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryReliability,
             defaultSeverity:=DiagnosticSeverity.Warning,
             isEnabledByDefault:=True,
-            description:="StreamReader.EndOfStream reads from the stream synchronously when no data is buffered, which blocks the thread of an Async method. ReadLineAsync returns Nothing at the end of the stream, so the loop can test its result instead. Equivalent of CA2024, for .NET Framework projects.")
+            description:="StreamReader.EndOfStream reads from the stream synchronously when no data is buffered, which blocks the thread of an Async method. ReadLineAsync returns Nothing at the end of the stream, so the loop can test its result instead. This rule applies only to .NET Framework projects.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.IncompatibleCastOrOfType"/>.
@@ -852,7 +852,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryReliability,
             defaultSeverity:=DiagnosticSeverity.Warning,
             isEnabledByDefault:=True,
-            description:="Enumerable.Cast(Of T) and Enumerable.OfType(Of T) use a run-time type check, without widening or user-defined conversions. When the element type of the sequence can never be T, Cast throws InvalidCastException for every element and OfType always returns an empty sequence. Equivalent of CA2021, for .NET Framework projects.")
+            description:="Enumerable.Cast(Of T) and Enumerable.OfType(Of T) use a run-time type check, without widening or user-defined conversions. When the element type of the sequence can never be T, Cast throws InvalidCastException for every element and OfType always returns an empty sequence. This rule applies only to .NET Framework projects.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.BlockCopyLengthAsByteCount"/>.
@@ -864,7 +864,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryReliability,
             defaultSeverity:=DiagnosticSeverity.Warning,
             isEnabledByDefault:=True,
-            description:="The count argument of Buffer.BlockCopy is a number of bytes. The Length of an array whose elements are larger than one byte (Integer, Char, Double...) is a number of elements, so only part of the array is copied. Equivalent of CA2018, for .NET Framework projects.")
+            description:="The count argument of Buffer.BlockCopy is a number of bytes. The Length of an array whose elements are larger than one byte (Integer, Char, Double...) is a number of elements, so only part of the array is copied. This rule applies only to .NET Framework projects.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.ValueTypeInReferenceEquals"/>.
@@ -876,7 +876,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryReliability,
             defaultSeverity:=DiagnosticSeverity.Warning,
             isEnabledByDefault:=True,
-            description:="Object.ReferenceEquals compares references. A value-type argument is boxed into a new object for each call, so the comparison is False even for the same value (or True for two Nothing nullable values), never a meaningful identity check. Equivalent of CA2013, for .NET Framework projects.")
+            description:="Object.ReferenceEquals compares references. A value-type argument is boxed into a new object for each call, so the comparison is False even for the same value (or True for two Nothing nullable values), never a meaningful identity check. This rule applies only to .NET Framework projects.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.StringLiteralInsteadOfNameOf"/>.
@@ -888,7 +888,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryStyle,
             defaultSeverity:=DiagnosticSeverity.Info,
             isEnabledByDefault:=True,
-            description:="A string literal that repeats the name of a parameter (paramName arguments) or of a property (propertyName arguments) is not updated when the parameter or property is renamed. NameOf produces the same string and is checked by the compiler. Equivalent of CA1507, for .NET Framework projects.")
+            description:="A string literal that repeats the name of a parameter (paramName arguments) or of a property (propertyName arguments) is not updated when the parameter or property is renamed. NameOf produces the same string and is checked by the compiler. This rule applies only to .NET Framework projects.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.ManualCancellationCheck"/>.
@@ -900,7 +900,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryStyle,
             defaultSeverity:=DiagnosticSeverity.Info,
             isEnabledByDefault:=True,
-            description:="CancellationToken.ThrowIfCancellationRequested checks whether the token has been canceled and throws an OperationCanceledException with the token if it has: the If statement that does the same is longer and loses the token. Equivalent of CA2250, for .NET Framework projects.")
+            description:="CancellationToken.ThrowIfCancellationRequested checks whether the token has been canceled and throws an OperationCanceledException with the token if it has: the If statement that does the same is longer and loses the token. This rule applies only to .NET Framework projects.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.HasFlagWithDifferentEnum"/>.
@@ -912,7 +912,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryReliability,
             defaultSeverity:=DiagnosticSeverity.Warning,
             isEnabledByDefault:=True,
-            description:="Enum.HasFlag requires an argument of the same enum type as the instance; a value of another enum type throws ArgumentException at run time. Equivalent of CA2248, for .NET Framework projects.")
+            description:="Enum.HasFlag requires an argument of the same enum type as the instance; a value of another enum type throws ArgumentException at run time. This rule applies only to .NET Framework projects.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.ThreadStaticFieldInitialization"/>.
@@ -924,7 +924,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryReliability,
             defaultSeverity:=DiagnosticSeverity.Warning,
             isEnabledByDefault:=True,
-            description:="A <ThreadStatic> field has one value per thread. Its initializer, like an assignment in the Shared constructor, runs once, on the thread that initializes the type: every other thread sees Nothing or the default value. Equivalent of CA2019, for .NET Framework projects.")
+            description:="A <ThreadStatic> field has one value per thread. Its initializer, like an assignment in the Shared constructor, runs once, on the thread that initializes the type: every other thread sees Nothing or the default value. This rule applies only to .NET Framework projects.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.CancellationTokenNotForwarded"/>.
@@ -936,7 +936,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryReliability,
             defaultSeverity:=DiagnosticSeverity.Info,
             isEnabledByDefault:=True,
-            description:="A method that receives a CancellationToken should pass it to the methods it calls that accept one, as an overload with an additional CancellationToken parameter or as an optional parameter, so that canceling the operation also cancels them. Equivalent of CA2016, for .NET Framework projects.")
+            description:="A method that receives a CancellationToken should pass it to the methods it calls that accept one, as an overload with an additional CancellationToken parameter or as an optional parameter, so that canceling the operation also cancels them. This rule applies only to .NET Framework projects.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.CountInsteadOfAny"/>.
@@ -948,7 +948,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryPerformance,
             defaultSeverity:=DiagnosticSeverity.Info,
             isEnabledByDefault:=True,
-            description:="Comparing Enumerable.Count() or LongCount() with 0 or 1 enumerates the whole sequence when it is not a collection (a LINQ query, an iterator...), and Count(predicate) always does; Any() stops at the first element, or at the first element that matches the predicate. Equivalent of CA1827, for .NET Framework projects.")
+            description:="Comparing Enumerable.Count() or LongCount() with 0 or 1 enumerates the whole sequence when it is not a collection (a LINQ query, an iterator...), and Count(predicate) always does; Any() stops at the first element, or at the first element that matches the predicate. This rule applies only to .NET Framework projects.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.CountMethodInsteadOfProperty"/>.
@@ -960,7 +960,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryPerformance,
             defaultSeverity:=DiagnosticSeverity.Info,
             isEnabledByDefault:=True,
-            description:="Arrays and strings expose their length directly; Enumerable.Count() on a string enumerates every character, and on an array it goes through a type check and an interface call. Equivalent of CA1829, for .NET Framework projects.")
+            description:="Arrays and strings expose their length directly; Enumerable.Count() on a string enumerates every character, and on an array it goes through a type check and an interface call. This rule applies only to .NET Framework projects.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.CountInsteadOfIsEmpty"/>.
@@ -972,7 +972,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryPerformance,
             defaultSeverity:=DiagnosticSeverity.Info,
             isEnabledByDefault:=True,
-            description:="Collections that expose both Count and IsEmpty, such as ConcurrentQueue, ConcurrentStack, ConcurrentBag and ConcurrentDictionary, compute Count by walking or locking the whole collection, while IsEmpty only checks whether there is an element. Equivalent of CA1836, for .NET Framework projects.")
+            description:="Collections that expose both Count and IsEmpty, such as ConcurrentQueue, ConcurrentStack, ConcurrentBag and ConcurrentDictionary, compute Count by walking or locking the whole collection, while IsEmpty only checks whether there is an element. This rule applies only to .NET Framework projects.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.WhenAllWithSingleTask"/>.
@@ -984,7 +984,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryPerformance,
             defaultSeverity:=DiagnosticSeverity.Info,
             isEnabledByDefault:=True,
-            description:="Task.WhenAll with a single task allocates an array and a new task that completes when that task completes: the task itself can be awaited or returned. Equivalent of CA1842, for .NET Framework projects.")
+            description:="Task.WhenAll with a single task allocates an array and a new task that completes when that task completes: the task itself can be awaited or returned. This rule applies only to .NET Framework projects.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.WaitAllWithSingleTask"/>.
@@ -996,7 +996,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryPerformance,
             defaultSeverity:=DiagnosticSeverity.Info,
             isEnabledByDefault:=True,
-            description:="Task.WaitAll with a single task allocates an array to wait for one task; Task.Wait() waits for it directly and throws the same AggregateException. Equivalent of CA1843, for .NET Framework projects.")
+            description:="Task.WaitAll with a single task allocates an array to wait for one task; Task.Wait() waits for it directly and throws the same AggregateException. This rule applies only to .NET Framework projects.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.ContainsKeyBeforeRemove"/>.
@@ -1008,7 +1008,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryPerformance,
             defaultSeverity:=DiagnosticSeverity.Info,
             isEnabledByDefault:=True,
-            description:="Dictionary.Remove(key) looks up the key, removes it if it exists and returns whether it did, without throwing when it does not. Checking ContainsKey first looks up the key twice. Equivalent of CA1853, for .NET Framework projects.")
+            description:="Dictionary.Remove(key) looks up the key, removes it if it exists and returns whether it did, without throwing when it does not. Checking ContainsKey first looks up the key twice. This rule applies only to .NET Framework projects.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.ContainsBeforeSetAddOrRemove"/>.
@@ -1020,7 +1020,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryPerformance,
             defaultSeverity:=DiagnosticSeverity.Info,
             isEnabledByDefault:=True,
-            description:="HashSet.Add and HashSet.Remove (and the members of every ISet) look up the item, add or remove it only when needed and return whether they did. Checking Contains first looks up the item twice. Equivalent of CA1868, for .NET Framework projects.")
+            description:="HashSet.Add and HashSet.Remove (and the members of every ISet) look up the item, add or remove it only when needed and return whether they did. Checking Contains first looks up the item twice. This rule applies only to .NET Framework projects.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.KeysOrValuesContains"/>.
@@ -1032,7 +1032,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryPerformance,
             defaultSeverity:=DiagnosticSeverity.Info,
             isEnabledByDefault:=True,
-            description:="Dictionary.Keys.Contains binds to the LINQ Contains method on .NET Framework, which walks every key, while ContainsKey is a hash lookup; Values.Contains also goes through the Values collection and LINQ, which ContainsValue avoids. Equivalent of CA1841, for .NET Framework projects.")
+            description:="Dictionary.Keys.Contains binds to the LINQ Contains method on .NET Framework, which walks every key, while ContainsKey is a hash lookup; Values.Contains also goes through the Values collection and LINQ, which ContainsValue avoids. This rule applies only to .NET Framework projects.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.CurrentThreadManagedThreadId"/>.
@@ -1044,7 +1044,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryPerformance,
             defaultSeverity:=DiagnosticSeverity.Info,
             isEnabledByDefault:=True,
-            description:="Environment.CurrentManagedThreadId (.NET Framework 4.5 or later) returns the identifier of the current managed thread without getting its Thread object first. Equivalent of CA1840, for .NET Framework projects.")
+            description:="Environment.CurrentManagedThreadId (.NET Framework 4.5 or later) returns the identifier of the current managed thread without getting its Thread object first. This rule applies only to .NET Framework projects.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.ContainsKeyThenIndexer"/>.
@@ -1056,7 +1056,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryPerformance,
             defaultSeverity:=DiagnosticSeverity.Info,
             isEnabledByDefault:=True,
-            description:="Checking ContainsKey and then reading the indexer looks up the key twice; TryGetValue looks it up once and returns the value. Equivalent of CA1854, for .NET Framework projects.")
+            description:="Checking ContainsKey and then reading the indexer looks up the key twice; TryGetValue looks it up once and returns the value. This rule applies only to .NET Framework projects.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.IndexOfComparedWithZero"/>.
@@ -1068,7 +1068,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryPerformance,
             defaultSeverity:=DiagnosticSeverity.Info,
             isEnabledByDefault:=True,
-            description:="String.IndexOf(value) = 0 checks whether the string starts with value, but IndexOf keeps searching the whole string when it does not; StartsWith only compares the beginning. Equivalent of CA1858, for .NET Framework projects.")
+            description:="String.IndexOf(value) = 0 checks whether the string starts with value, but IndexOf keeps searching the whole string when it does not; StartsWith only compares the beginning. This rule applies only to .NET Framework projects.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.RedundantSubstringLength"/>.
@@ -1080,7 +1080,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryStyle,
             defaultSeverity:=DiagnosticSeverity.Info,
             isEnabledByDefault:=True,
-            description:="text.Substring(start, text.Length - start) computes the length of the rest of the string, which text.Substring(start) already does: the calculation is redundant and easy to get wrong. Equivalent of CA1514, for .NET Framework projects.")
+            description:="text.Substring(start, text.Length - start) computes the length of the rest of the string, which text.Substring(start) already does: the calculation is redundant and easy to get wrong. This rule applies only to .NET Framework projects.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.ConstantArrayArgument"/>.
@@ -1092,7 +1092,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryPerformance,
             defaultSeverity:=DiagnosticSeverity.Info,
             isEnabledByDefault:=True,
-            description:="An array of constants created in an argument is allocated again on every call. When the called method does not modify the array, a Shared ReadOnly field created once can be passed instead. Equivalent of CA1861, for .NET Framework projects.")
+            description:="An array of constants created in an argument is allocated again on every call. When the called method does not modify the array, a Shared ReadOnly field created once can be passed instead. This rule applies only to .NET Framework projects.")
 
 #End Region
 

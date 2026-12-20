@@ -15,7 +15,7 @@ Public Shared ReadOnly ValueTypeInReferenceEquals As New DiagnosticDescriptor(
     category:=DevCaseDescriptors.CategoryReliability,
     defaultSeverity:=DiagnosticSeverity.Warning,
     isEnabledByDefault:=True,
-    description:="Object.ReferenceEquals compares references. A value-type argument is boxed into a new object for each call, so the comparison is False even for the same value, never a meaningful identity check. Equivalent of CA2013, for .NET Framework projects.")
+    description:="Object.ReferenceEquals compares references. A value-type argument is boxed into a new object for each call, so the comparison is False even for the same value, never a meaningful identity check. This rule applies only to .NET Framework projects.")
 ```
 
 - `isEnabledByDefault` is always `True` (a test enforces it). A rule that must be off by default (DCA010) reads an option (`devcase_analyzers.dca010_enabled`) instead.
@@ -69,12 +69,12 @@ Public Shared ReadOnly ValueTypeInReferenceEquals As New DiagnosticDescriptor(
   - DCA058 = CA1830 `Prefer strongly-typed StringBuilder overload`;
   - DCA022 = CA1826, with a semicolon instead of a period.
 - Otherwise, adapt Microsoft's wording to the pattern and generalize it with placeholders. DCA049 generalizes CA1834 to `Use '{1}(Char)' instead of '{1}(String)' when the input is a constant unit string`.
-- Name the equivalent in the description: "Equivalent of CAnnnn, for .NET Framework projects."
 
 ## 4. Description
 
 - One to three complete sentences, each ending with a period. Explain **why** the code is a problem, plus any important limit.
 - Mention when the rule is silent: "Not reported when the project RootNamespace is set, because the types already belong to it."
+- Keep diagnostic descriptions focused on the technical rationale and relevant applicability limits. Do not include equivalence statements or IDs of external analyzer rules (Microsoft, SonarQube, etc.) in diagnostic descriptions. Document those relationships in the rule Markdown file and other relevant project documentation instead.
 
 ## 5. Category
 
