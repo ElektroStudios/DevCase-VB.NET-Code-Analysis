@@ -19,6 +19,8 @@ On modern .NET, the built-in rule CA1836 already reports this code, so this rule
 
 A comparison of a `Count` property with a constant, in any order (`= 0`, `< 1`, `<= 0` mean empty; `<> 0`, `> 0`, `>= 1` mean not empty), when the type of the instance has an accessible, non-indexed `Boolean` `IsEmpty` instance property: `ConcurrentQueue(Of T)`, `ConcurrentStack(Of T)`, `ConcurrentBag(Of T)`, `ConcurrentDictionary(Of TKey, TValue)`, the immutable collections, and your own types.
 
+A comparison is not reported if replacing it with `IsEmpty` would read the enclosing getter itself.
+
 ## ❌ Non-compliant
 
 ```vb

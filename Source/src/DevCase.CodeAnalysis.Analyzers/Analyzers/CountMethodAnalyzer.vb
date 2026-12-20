@@ -127,6 +127,11 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
 
             Dim replacement As String = $"{UtilAnalyzerSyntax.GetReceiverText(source.Syntax)}.{propertyName}"
             Dim speculative As IPropertySymbol = TryCast(UtilSpeculativeBinding.GetSymbol(model, position, replacement), IPropertySymbol)
+            Dim replacementProperty As IPropertySymbol = If(speculative, UtilAnalyzerSemantic.FindInstanceProperty(model, position, source.Type, propertyName))
+            If UtilSpeculativeBinding.ReferencesEnclosingMember(model, position, replacementProperty) Then
+                Exit Sub
+            End If
+
             Dim actions As New List(Of FixReplacement)()
             If speculative IsNot Nothing AndAlso speculative.Name.Equals(propertyName, StringComparison.Ordinal) Then
                 actions.Add(New FixReplacement($"Use the {propertyName} property", "Property", replacement))

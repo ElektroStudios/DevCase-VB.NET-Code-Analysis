@@ -36,6 +36,51 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
 #Region " Friend Methods "
 
         ''' <summary>
+        ''' Determines whether a replacement calls a method or reads a property getter that lexically contains it.
+        ''' Generic constructions and reduced extension methods are compared by their original definitions.
+        ''' </summary>
+        '''
+        ''' <param name="semanticModel">
+        ''' The semantic model of the document.
+        ''' </param>
+        ''' <param name="position">
+        ''' The position where the replacement would be placed.
+        ''' </param>
+        ''' <param name="symbol">
+        ''' The method or property that the replacement would reference.
+        ''' </param>
+        ''' <returns>
+        ''' <see langword="True"/> if the replacement would reference an enclosing member; otherwise, <see langword="False"/>.
+        ''' </returns>
+        ''' <exception cref="ArgumentNullException">
+        ''' Thrown when <paramref name="semanticModel"/> is <see langword="Nothing"/>.
+        ''' </exception>
+        Friend Shared Function ReferencesEnclosingMember(semanticModel As SemanticModel, position As Integer, symbol As ISymbol) As Boolean
+
+            If semanticModel Is Nothing Then
+                Throw New ArgumentNullException(NameOf(semanticModel))
+            End If
+
+            Dim method As IMethodSymbol = TryCast(symbol, IMethodSymbol)
+            If TypeOf symbol Is IPropertySymbol Then
+                method = DirectCast(symbol, IPropertySymbol).GetMethod
+            End If
+            If method Is Nothing Then
+                Return False
+            End If
+
+            Dim definition As IMethodSymbol = If(method.ReducedFrom, method).OriginalDefinition
+            Dim enclosing As ISymbol = semanticModel.GetEnclosingSymbol(position)
+            While TypeOf enclosing Is IMethodSymbol
+                If SymbolEqualityComparer.Default.Equals(enclosing.OriginalDefinition, definition) Then
+                    Return True
+                End If
+                enclosing = enclosing.ContainingSymbol
+            End While
+            Return False
+        End Function
+
+        ''' <summary>
         ''' Parses the text of an expression.
         ''' </summary>
         '''

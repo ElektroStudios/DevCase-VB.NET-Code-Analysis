@@ -43,6 +43,8 @@ Not reported:
 
 `Last()` on a receiver that is not a simple name (for example `GetItems().Last()`) is reported without a fix: the fix would evaluate `GetItems()` twice.
 
+Calls are not reported if the proposed indexer access (or the `Count` access in a `Last()` replacement) would reference its own enclosing getter.
+
 ## ❌ Non-compliant
 
 ```vb

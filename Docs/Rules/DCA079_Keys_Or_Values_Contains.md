@@ -19,6 +19,8 @@ On modern .NET, the built-in rule CA1841 already reports this code, so this rule
 
 `Contains` with one argument (the extension method, or an instance method of the collection) on the `Keys` or `Values` property of an object, when `dictionary.ContainsKey(item)` or `dictionary.ContainsValue(item)` binds at that position to a `Boolean` method with one parameter. Calls with a comparer are not reported, because `ContainsKey` uses the comparer of the dictionary; `Values.Contains` on `IDictionary(Of TKey, TValue)`, which has no `ContainsValue`, is not reported either.
 
+A call is not reported if the replacement resolves to the enclosing `ContainsKey` or `ContainsValue` method itself.
+
 ## ❌ Non-compliant
 
 ```vb

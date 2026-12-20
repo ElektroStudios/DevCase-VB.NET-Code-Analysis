@@ -63,6 +63,75 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Tests
 #Region " Test Methods "
 
         ''' <summary>
+        ''' Verifies that Fix All leaves the forwarding overload untouched and rewrites its callers.
+        ''' </summary>
+        '''
+        ''' <returns>
+        ''' A <see cref="Task"/> that represents the asynchronous test.
+        ''' </returns>
+        <Fact>
+        Public Async Function FixAll_PreservesTheForwardingOverload() As Task
+            Dim fixedText As String = Await AnalyzerTestHost.ApplyFixAllInDocumentAsync(Analyzer, Provider, "
+Public Class C
+    Public Shared Function Size(type As Type) As Integer
+        Return type.Name.Length
+    End Function
+
+    Public Shared Function Size(Of T)() As Integer
+        Return Size(GetType(T))
+    End Function
+
+    Public Shared Function Other() As Integer
+        Return Size(GetType(Integer)) + Size(GetType(String))
+    End Function
+End Class
+", "DCA059.Generic", targetNetFramework:=True).ConfigureAwait(True)
+            Assert.Contains("Return Size(GetType(T))", fixedText, StringComparison.Ordinal)
+            Assert.Contains("Return Size(Of Integer)() + Size(Of String)()", fixedText, StringComparison.Ordinal)
+            Await AnalyzerTestHost.VerifyAnalyzerAsync(Analyzer, fixedText, targetNetFramework:=True).ConfigureAwait(True)
+        End Function
+
+        ''' <summary>
+        ''' Verifies that a replacement does not call its own enclosing member, while other callers remain eligible.
+        ''' </summary>
+        '''
+        ''' <returns>
+        ''' A <see cref="Task"/> that represents the asynchronous test.
+        ''' </returns>
+        <Fact>
+        Public Async Function DoesNotReport_ReplacementWouldIntroduceRecursion() As Task
+            Await AnalyzerTestHost.VerifyAnalyzerAsync(Analyzer, "
+Public Class C
+    Public Shared Function GetAllMethods(type As Type, includeBaseTypes As Boolean, Optional flags As Integer = 0) As Integer
+        Return flags
+    End Function
+
+    Public Shared Function GetAllMethods(Of T)(includeBaseTypes As Boolean, Optional flags As Integer = 0) As Integer
+        Return GetAllMethods(GetType(T), includeBaseTypes, flags)
+    End Function
+
+    Public Shared Function OtherOverload(Of T)(includeBaseTypes As Boolean) As Integer
+        Return [|GetAllMethods(GetType(T), includeBaseTypes, 0)|]
+    End Function
+End Class
+
+Public Class Factory(Of TItem)
+    Public Shared Function Create(type As Type) As Object
+        Return Activator.CreateInstance(type)
+    End Function
+
+    Public Shared Function Create(Of T)() As T
+        Return DirectCast(Factory(Of TItem).Create(GetType(T)), T)
+    End Function
+
+    Public Shared Function FromOtherMember() As TItem
+        Return DirectCast([|Factory(Of TItem).Create(GetType(TItem))|], TItem)
+    End Function
+End Class
+", targetNetFramework:=True).ConfigureAwait(True)
+        End Function
+
+        ''' <summary>
         ''' Verifies that rule DCA059 reports <c>GetType(T)</c> passed to <c>Activator.CreateInstance</c>, <c>Marshal.SizeOf</c> and
         ''' <c>Marshal.PtrToStructure</c>, which have a generic overload.
         ''' </summary>

@@ -58,6 +58,40 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Tests
 #Region " Test Methods "
 
         ''' <summary>
+        ''' Verifies that a replacement does not call its own enclosing member, while other callers remain eligible.
+        ''' </summary>
+        '''
+        ''' <returns>
+        ''' A <see cref="Task"/> that represents the asynchronous test.
+        ''' </returns>
+        <Fact>
+        Public Async Function DoesNotReport_ReplacementWouldIntroduceRecursion() As Task
+            Await AnalyzerTestHost.VerifyAnalyzerAsync(Analyzer, "
+Public Class C
+    Implements IEnumerable(Of Integer)
+
+    Public ReadOnly Property Count As Integer
+        Get
+            Return Enumerable.Count(Me)
+        End Get
+    End Property
+
+    Public Function Size() As Integer
+        Return [|Enumerable.Count(Me)|]
+    End Function
+
+    Public Function GetEnumerator() As IEnumerator(Of Integer) Implements IEnumerable(Of Integer).GetEnumerator
+        Return Enumerable.Range(0, 1).GetEnumerator()
+    End Function
+
+    Private Function GetEnumeratorCore() As IEnumerator Implements IEnumerable.GetEnumerator
+        Return Me.GetEnumerator()
+    End Function
+End Class
+", targetNetFramework:=True).ConfigureAwait(True)
+        End Function
+
+        ''' <summary>
         ''' Verifies that rule DCA073 reports <c>Enumerable.Count()</c> on arrays, strings and collections reached through the module, and
         ''' ignores the property, sequences without a size property and calls with a predicate.
         ''' </summary>

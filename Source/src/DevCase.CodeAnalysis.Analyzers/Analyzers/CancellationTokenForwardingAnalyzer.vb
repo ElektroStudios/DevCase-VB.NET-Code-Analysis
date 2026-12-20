@@ -178,6 +178,13 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
                 Exit Sub
             End If
 
+            ' Do not redirect an overload's forwarding call back to the overload itself.
+            If Not SymbolEqualityComparer.Default.Equals(CancellationTokenForwardingAnalyzer.GetDefinition(invocation.TargetMethod),
+                                                         CancellationTokenForwardingAnalyzer.GetDefinition(speculative)) AndAlso
+               UtilSpeculativeBinding.ReferencesEnclosingMember(model, syntax.SpanStart, speculative) Then
+                Exit Sub
+            End If
+
             Dim access As MemberAccessExpressionSyntax = TryCast(expression, MemberAccessExpressionSyntax)
             Dim location As Location = If(access Is Nothing, expression.GetLocation(), access.Name.GetLocation())
             Dim actions As FixReplacement() = {New FixReplacement($"Forward '{token.Name}'", "Forward", insertion)}

@@ -58,6 +58,36 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Tests
 #Region " Test Methods "
 
         ''' <summary>
+        ''' Verifies that a replacement does not call its own enclosing member, while other callers remain eligible.
+        ''' </summary>
+        '''
+        ''' <returns>
+        ''' A <see cref="Task"/> that represents the asynchronous test.
+        ''' </returns>
+        <Fact>
+        Public Async Function DoesNotReport_ReplacementWouldIntroduceRecursion() As Task
+            Await AnalyzerTestHost.VerifyAnalyzerAsync(Analyzer, "
+Public Class C
+    Public ReadOnly Property Count As Integer
+        Get
+            Return 1
+        End Get
+    End Property
+
+    Public ReadOnly Property IsEmpty As Boolean
+        Get
+            Return Me.Count = 0
+        End Get
+    End Property
+
+    Public Function Other() As Boolean
+        Return [|Me.Count = 0|]
+    End Function
+End Class
+", targetNetFramework:=True).ConfigureAwait(True)
+        End Function
+
+        ''' <summary>
         ''' Verifies that rule DCA074 reports emptiness checks with <c>Count</c> on types that have <c>IsEmpty</c>, and ignores other
         ''' types and other comparisons.
         ''' </summary>

@@ -59,6 +59,52 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Tests
 #Region " Test Methods "
 
         ''' <summary>
+        ''' Verifies that a replacement does not call its own enclosing member, while other callers remain eligible.
+        ''' </summary>
+        '''
+        ''' <returns>
+        ''' A <see cref="Task"/> that represents the asynchronous test.
+        ''' </returns>
+        <Fact>
+        Public Async Function DoesNotReport_ReplacementWouldIntroduceRecursion() As Task
+            Await AnalyzerTestHost.VerifyAnalyzerAsync(Analyzer, "
+Public Class C
+    Private ReadOnly self As C
+
+    Public Sub New()
+        self = Me
+    End Sub
+
+    Public Function ContainsKey(key As String) As Boolean
+        Return key = ""a""
+    End Function
+
+    Default Public ReadOnly Property Item(key As String) As Integer
+        Get
+            Return 1
+        End Get
+    End Property
+
+    Public Function TryGetValue(key As String, ByRef value As Integer) As Boolean
+        If self.ContainsKey(key) Then
+            value = self(key)
+            Return True
+        End If
+        value = 0
+        Return False
+    End Function
+
+    Public Function Other(key As String) As Integer
+        If [|self.ContainsKey(key)|] Then
+            Return self(key)
+        End If
+        Return 0
+    End Function
+End Class
+", targetNetFramework:=True).ConfigureAwait(True)
+        End Function
+
+        ''' <summary>
         ''' Verifies that rule DCA081 reports <c>ContainsKey</c> followed by reads of the indexer with the same key, and ignores
         ''' writes, other members, assigned keys, blocks without reads and reads inside lambdas.
         ''' </summary>

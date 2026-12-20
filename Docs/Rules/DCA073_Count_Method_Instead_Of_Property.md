@@ -21,6 +21,8 @@ On modern .NET, the built-in rule CA1829 already reports this code, so this rule
 
 A call to `Enumerable.Count` without a predicate (as an extension, also without parentheses, or through `Enumerable`) whose source is a one-dimensional array or a `String` (`Length`), or a type with an accessible `Integer` `Count` property. Calls with a predicate, and sequences without a size property (`IEnumerable(Of T)`), are not reported.
 
+A call is not reported if the replacement would read the enclosing property getter itself.
+
 ## ❌ Non-compliant
 
 ```vb

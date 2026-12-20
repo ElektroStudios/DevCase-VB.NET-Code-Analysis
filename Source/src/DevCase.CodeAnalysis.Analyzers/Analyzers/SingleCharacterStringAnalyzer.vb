@@ -203,7 +203,8 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             Dim speculative As IMethodSymbol = TryCast(invocation.SemanticModel.GetSpeculativeSymbolInfo(syntax.SpanStart, replaced,
                                                                                                          SpeculativeBindingOption.BindAsExpression).Symbol, IMethodSymbol)
             Dim replacedArguments As List(Of SimpleArgumentSyntax) = indexes.ConvertAll(Function(i As Integer) DirectCast(syntax.ArgumentList.Arguments(i), SimpleArgumentSyntax))
-            If Not SingleCharacterStringAnalyzer.IsEquivalentCharOverload(method, speculative, replacedArguments, syntax.ArgumentList) Then
+            If Not SingleCharacterStringAnalyzer.IsEquivalentCharOverload(method, speculative, replacedArguments, syntax.ArgumentList) OrElse
+               UtilSpeculativeBinding.ReferencesEnclosingMember(invocation.SemanticModel, syntax.SpanStart, speculative) Then
                 Exit Sub
             End If
 

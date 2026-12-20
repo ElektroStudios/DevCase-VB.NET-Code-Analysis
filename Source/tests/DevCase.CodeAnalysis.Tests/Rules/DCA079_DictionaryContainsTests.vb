@@ -58,6 +58,35 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Tests
 #Region " Test Methods "
 
         ''' <summary>
+        ''' Verifies that a replacement does not call its own enclosing member, while other callers remain eligible.
+        ''' </summary>
+        '''
+        ''' <returns>
+        ''' A <see cref="Task"/> that represents the asynchronous test.
+        ''' </returns>
+        <Fact>
+        Public Async Function DoesNotReport_ReplacementWouldIntroduceRecursion() As Task
+            Await AnalyzerTestHost.VerifyAnalyzerAsync(Analyzer, "
+Public Class C
+    Public ReadOnly Property Keys As New List(Of String) From {""a""}
+    Public ReadOnly Property Values As New List(Of Integer) From {1}
+
+    Public Function ContainsKey(key As String) As Boolean
+        Return Me.Keys.Contains(key)
+    End Function
+
+    Public Function ContainsValue(value As Integer) As Boolean
+        Return Me.Values.Contains(value)
+    End Function
+
+    Public Function Other(key As String, value As Integer) As Boolean
+        Return [|Me.Keys.Contains(key)|] OrElse [|Me.Values.Contains(value)|]
+    End Function
+End Class
+", targetNetFramework:=True).ConfigureAwait(True)
+        End Function
+
+        ''' <summary>
         ''' Verifies that rule DCA079 reports <c>Contains</c> on <c>Keys</c> and <c>Values</c> when the dictionary has the direct method,
         ''' and ignores calls with a comparer and <c>Values</c> of an interface without <c>ContainsValue</c>.
         ''' </summary>

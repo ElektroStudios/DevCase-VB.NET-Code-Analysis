@@ -131,6 +131,36 @@ End Class
 #Region " Test Methods "
 
         ''' <summary>
+        ''' Verifies that a replacement does not call its own enclosing member, while other callers remain eligible.
+        ''' </summary>
+        '''
+        ''' <returns>
+        ''' A <see cref="Task"/> that represents the asynchronous test.
+        ''' </returns>
+        <Fact>
+        Public Async Function DoesNotReport_ReplacementWouldIntroduceRecursion() As Task
+            Await AnalyzerTestHost.VerifyAnalyzerAsync(Analyzer, "
+Imports System.IO
+
+Public Class C
+    Inherits StringWriter
+
+    Public Overrides Sub Write(value As String)
+        MyBase.Write(value)
+    End Sub
+
+    Public Overrides Sub Write(value As Char)
+        Me.Write(""x"")
+    End Sub
+
+    Public Sub Other()
+        Me.Write([|""x""|])
+    End Sub
+End Class
+").ConfigureAwait(True)
+        End Function
+
+        ''' <summary>
         ''' Verifies that rule DCA049 reports single-character separators of String.Join and StringBuilder.Append(String), on modern .NET and on .NET Framework.
         ''' </summary>
         '''

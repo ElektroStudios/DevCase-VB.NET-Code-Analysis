@@ -33,6 +33,8 @@ Not reported:
 | Extension methods | Their overloads are not part of the type |
 | Methods without an `Encoding` overload (`Console.WriteLine`, `File.ReadAllBytes`) | No encoding to choose |
 
+An overload that delegates to a version without an encoding is not reported when the proposed encoding overload is the enclosing member itself.
+
 ## ❌ Non-compliant
 
 ```vb

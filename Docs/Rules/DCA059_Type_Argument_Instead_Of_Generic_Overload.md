@@ -31,6 +31,8 @@ Examples in .NET Framework: `Activator.CreateInstance(Of T)()`, `Marshal.SizeOf(
 
 Not reported: calls with other arguments that the generic overload does not take (`Activator.CreateInstance(GetType(T), True)`), `Type` values that are not `GetType(...)` (`Activator.CreateInstance(type)`), and methods without a generic overload (`[Enum].GetValues(GetType(DayOfWeek))` in .NET Framework).
 
+Calls inside the generic overload itself are not reported when the replacement resolves to that same method definition. This preserves forwarding overloads and prevents introducing direct recursion, even on constructed generic types.
+
 ## ❌ Non-compliant
 
 ```vb

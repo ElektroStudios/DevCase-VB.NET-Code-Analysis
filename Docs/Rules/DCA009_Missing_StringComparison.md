@@ -16,6 +16,8 @@ Overloads without a comparison argument often use culture-sensitive rules (`Star
 
 Recognized parameter types: `StringComparison`, `StringComparer`, `IComparer(Of String)` and `IEqualityComparer(Of String)`. Overloads are matched through the semantic model, so the rule adapts to the target framework: for example, `String.Contains(String)` is only reported where `Contains(String, StringComparison)` exists (.NET Core 2.1+).
 
+An overload that delegates to the version without a comparison is not reported when adding the comparison argument would call the enclosing overload itself.
+
 ## ❌ Non-compliant
 
 ```vb

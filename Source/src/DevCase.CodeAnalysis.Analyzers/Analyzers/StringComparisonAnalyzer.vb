@@ -8,8 +8,10 @@ Option Infer Off
 
 #Region " Imports "
 
+Imports System.Collections.Generic
 Imports System.Collections.Immutable
 Imports System.Globalization
+Imports System.Linq
 
 Imports Microsoft.CodeAnalysis
 Imports Microsoft.CodeAnalysis.Diagnostics
@@ -91,7 +93,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
 
             Dim method As IMethodSymbol = Nothing
             Dim opportunity As StringComparisonOpportunity = UtilStringComparison.FindOpportunity(invocation, context.SemanticModel, context.CancellationToken, method)
-            If opportunity Is Nothing Then
+            If opportunity Is Nothing OrElse StringComparisonAnalyzer.WouldIntroduceRecursion(invocation, context.SemanticModel, method, opportunity) Then
                 Exit Sub
             End If
 
@@ -105,6 +107,52 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             Dim kindDisplay As String = If(opportunity.Kind = StringComparisonArgumentKind.Comparison, NameOf(StringComparison), NameOf(StringComparer))
             context.ReportDiagnostic(Diagnostic.Create(DevCaseDescriptors.MissingStringComparison, invocation.GetLocation(), properties, methodDisplay, kindDisplay))
         End Sub
+
+        ''' <summary>
+        ''' Checks whether the comparison expression would select the enclosing overload.
+        ''' </summary>
+        '''
+        ''' <param name="invocation">
+        ''' The original invocation.
+        ''' </param>
+        ''' <param name="model">
+        ''' The semantic model of the document.
+        ''' </param>
+        ''' <param name="original">
+        ''' The method invoked before the replacement.
+        ''' </param>
+        ''' <param name="opportunity">
+        ''' The comparison parameter and its insertion position.
+        ''' </param>
+        ''' <returns>
+        ''' <see langword="True"/> if adding the comparison argument would introduce a call to an enclosing member.
+        ''' </returns>
+        Private Shared Function WouldIntroduceRecursion(invocation As InvocationExpressionSyntax, model As SemanticModel,
+                                                         original As IMethodSymbol, opportunity As StringComparisonOpportunity) As Boolean
+
+            Dim argumentList As ArgumentListSyntax = invocation.ArgumentList
+            Dim arguments As New List(Of String)()
+            Dim named As Boolean = False
+            If argumentList IsNot Nothing Then
+                arguments.AddRange(argumentList.Arguments.Select(Function(arg As ArgumentSyntax) arg.ToString()))
+                named = argumentList.Arguments.Any(Function(arg As ArgumentSyntax) arg.IsNamed OrElse TypeOf arg IsNot SimpleArgumentSyntax) OrElse
+                        opportunity.ArgumentPosition > arguments.Count
+            End If
+
+            Dim typeName As String = If(opportunity.Kind = StringComparisonArgumentKind.Comparison, NameOf(StringComparison), NameOf(StringComparer))
+            Dim comparison As String = $"Global.System.{typeName}.Ordinal"
+            If named Then
+                arguments.Add($"{UtilAnalyzerSyntax.EscapeIdentifier(opportunity.ParameterName)}:={comparison}")
+            Else
+                arguments.Insert(If(argumentList Is Nothing, 0, opportunity.ArgumentPosition), comparison)
+            End If
+
+            Dim replacement As String = $"{invocation.Expression}({String.Join(", ", arguments)})"
+            Dim target As IMethodSymbol = TryCast(UtilSpeculativeBinding.GetSymbol(model, invocation.SpanStart, replacement), IMethodSymbol)
+            Return target IsNot Nothing AndAlso
+                   Not SymbolEqualityComparer.Default.Equals(If(original.ReducedFrom, original).OriginalDefinition, If(target.ReducedFrom, target).OriginalDefinition) AndAlso
+                   UtilSpeculativeBinding.ReferencesEnclosingMember(model, invocation.SpanStart, target)
+        End Function
 
 #End Region
 

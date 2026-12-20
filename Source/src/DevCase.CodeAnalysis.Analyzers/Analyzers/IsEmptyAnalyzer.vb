@@ -130,6 +130,10 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
 
             Dim access As String = If(count.Instance.IsImplicit, "IsEmpty", $"{UtilAnalyzerSyntax.GetReceiverText(count.Instance.Syntax)}.IsEmpty")
             Dim speculative As IPropertySymbol = TryCast(UtilSpeculativeBinding.GetSymbol(model, position, access), IPropertySymbol)
+            If UtilSpeculativeBinding.ReferencesEnclosingMember(model, position, If(speculative, isEmpty)) Then
+                Exit Sub
+            End If
+
             Dim actions As New List(Of FixReplacement)()
             If speculative IsNot Nothing AndAlso speculative.Name.Equals("IsEmpty", StringComparison.Ordinal) Then
                 Dim replacement As String = If(meansEmpty, access, UtilAnalyzerSyntax.Negate(access, binary.Syntax))

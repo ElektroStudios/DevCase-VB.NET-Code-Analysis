@@ -57,6 +57,46 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Tests
 #Region " Test Methods "
 
         ''' <summary>
+        ''' Verifies that a replacement does not call its own enclosing member, while other callers remain eligible.
+        ''' </summary>
+        '''
+        ''' <returns>
+        ''' A <see cref="Task"/> that represents the asynchronous test.
+        ''' </returns>
+        <Fact>
+        Public Async Function DoesNotReport_ReplacementWouldIntroduceRecursion() As Task
+            Await AnalyzerTestHost.VerifyAnalyzerAsync(Analyzer, "
+Public Class C
+    Implements IReadOnlyList(Of Integer)
+
+    Default Public ReadOnly Property Item(index As Integer) As Integer Implements IReadOnlyList(Of Integer).Item
+        Get
+            Return Me.ElementAt(index)
+        End Get
+    End Property
+
+    Public ReadOnly Property Count As Integer Implements IReadOnlyCollection(Of Integer).Count
+        Get
+            Return Me.Last()
+        End Get
+    End Property
+
+    Public Function Other(index As Integer) As Integer
+        Return [|Me.ElementAt(index)|]
+    End Function
+
+    Public Function GetEnumerator() As IEnumerator(Of Integer) Implements IEnumerable(Of Integer).GetEnumerator
+        Return Enumerable.Range(0, 1).GetEnumerator()
+    End Function
+
+    Private Function GetEnumeratorCore() As IEnumerator Implements IEnumerable.GetEnumerator
+        Return Me.GetEnumerator()
+    End Function
+End Class
+", targetNetFramework:=True).ConfigureAwait(True)
+        End Function
+
+        ''' <summary>
         ''' Verifies that rule DCA022 reports indexable <c>IList(Of T)</c> collections in a modern .NET project, where the 
         ''' <c>IReadOnlyList(Of T)</c> types that do not implement <c>IList(Of T)</c> are left to the built-in rule CA1826.
         ''' </summary>

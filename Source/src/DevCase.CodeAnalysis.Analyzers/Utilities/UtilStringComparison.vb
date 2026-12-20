@@ -285,6 +285,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
 
             ' Case B: another accessible overload accepts the same arguments plus one comparison argument.
             Dim best As StringComparisonOpportunity = Nothing
+            Dim bestCandidate As IMethodSymbol = Nothing
             Dim currentType As INamedTypeSymbol = unreduced.ContainingType
             While currentType IsNot Nothing
                 For Each member As ISymbol In currentType.GetMembers(unreduced.Name)
@@ -300,11 +301,13 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
                        (best Is Nothing OrElse
                         (best.Kind = StringComparisonArgumentKind.Comparer AndAlso opportunity.Kind = StringComparisonArgumentKind.Comparison)) Then
                         best = opportunity
+                        bestCandidate = candidate
                     End If
                 Next member
                 currentType = currentType.BaseType
             End While
-            Return best
+            ' A comparison overload may intentionally delegate to the overload without a comparison.
+            Return If(UtilSpeculativeBinding.ReferencesEnclosingMember(semanticModel, invocation.SpanStart, bestCandidate), Nothing, best)
         End Function
 
 #End Region

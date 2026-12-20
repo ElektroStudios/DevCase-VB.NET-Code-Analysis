@@ -53,6 +53,34 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Tests
 #Region " Test Methods "
 
         ''' <summary>
+        ''' Verifies that a replacement does not call its own enclosing member, while other callers remain eligible.
+        ''' </summary>
+        '''
+        ''' <returns>
+        ''' A <see cref="Task"/> that represents the asynchronous test.
+        ''' </returns>
+        <Fact>
+        Public Async Function DoesNotReport_ReplacementWouldIntroduceRecursion() As Task
+            Await AnalyzerTestHost.VerifyAnalyzerAsync(Analyzer, "
+Imports System.Runtime.CompilerServices
+
+Public Class C
+    Public Function GetAwaiter() As TaskAwaiter(Of Integer)
+        Return Task.FromResult(1).GetAwaiter()
+    End Function
+
+    Public Async Function ConfigureAwait(continueOnCapturedContext As Boolean) As Task(Of Integer)
+        Return Await Me
+    End Function
+
+    Public Async Function Other() As Task(Of Integer)
+        Return [|Await Me|]
+    End Function
+End Class
+").ConfigureAwait(True)
+        End Function
+
+        ''' <summary>
         ''' Verifies that rule DCA001 reports awaiting a <see cref="Task"/> or <see cref="ValueTask"/> without <c>ConfigureAwait</c>.
         ''' </summary>
         '''

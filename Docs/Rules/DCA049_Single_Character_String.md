@@ -46,6 +46,8 @@ Not reported:
 | Constants and variables (`String.Join(Separator, parts)`) | Only literals can be rewritten without changing their declaration |
 | Control characters and surrogates | They cannot be written as a readable character literal |
 
+A call is not reported if the character overload resolves to the enclosing method itself (for example, in a custom `TextWriter` implementation).
+
 ## ❌ Non-compliant
 
 ```vb

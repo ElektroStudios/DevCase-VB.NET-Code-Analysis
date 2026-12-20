@@ -35,6 +35,8 @@ Redundant parentheses (`If (map.ContainsKey(key)) Then`, `Not (map.ContainsKey(k
 - no read is inside a lambda, which could run after the dictionary changes;
 - the type has `TryGetValue(key, ByRef value) As Boolean`.
 
+A check is not reported if the selected `TryGetValue` method is the method that contains it.
+
 ## ❌ Non-compliant
 
 ```vb

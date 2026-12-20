@@ -146,14 +146,17 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             End If
 
             Dim dictionaryType As ITypeSymbol = model.GetTypeInfo(access.Expression, context.CancellationToken).Type
-            Dim tryGetValue As IMethodSymbol = If(dictionaryType Is Nothing, Nothing,
-                model.LookupSymbols(check.SpanStart, container:=dictionaryType, name:="TryGetValue").OfType(Of IMethodSymbol)().FirstOrDefault(
-                    Function(m As IMethodSymbol) Not m.IsStatic AndAlso m.Parameters.Length = 2 AndAlso m.Parameters(1).RefKind <> RefKind.None AndAlso
-                                                 m.ReturnType.SpecialType = SpecialType.System_Boolean AndAlso
-                                                 SymbolEqualityComparer.Default.Equals(m.Parameters(0).Type, containsKey.Parameters(0).Type)))
-            If tryGetValue Is Nothing Then
+            If dictionaryType Is Nothing Then
                 Exit Sub
             End If
+            Dim candidates As List(Of IMethodSymbol) = model.LookupSymbols(check.SpanStart, container:=dictionaryType, name:="TryGetValue").OfType(Of IMethodSymbol)().Where(
+                Function(m As IMethodSymbol) Not m.IsStatic AndAlso m.Parameters.Length = 2 AndAlso m.Parameters(1).RefKind <> RefKind.None AndAlso
+                                             m.ReturnType.SpecialType = SpecialType.System_Boolean AndAlso
+                                             SymbolEqualityComparer.Default.Equals(m.Parameters(0).Type, containsKey.Parameters(0).Type)).ToList()
+            If candidates.Count = 0 OrElse candidates.Exists(Function(m As IMethodSymbol) UtilSpeculativeBinding.ReferencesEnclosingMember(model, check.SpanStart, m)) Then
+                Exit Sub
+            End If
+            Dim tryGetValue As IMethodSymbol = candidates(0)
 
             ' Every reference to the dictionary in the regions must be a read with the key; the key must not change, and no read 
             ' may be inside a lambda of the region (it could run after the dictionary changes).

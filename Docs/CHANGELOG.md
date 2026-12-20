@@ -2,6 +2,12 @@
 
 ## v1.0.9 *(current)* 🆕
 
+### Fixed false positives that could introduce recursion
+
+- **DCA001, DCA009, DCA026, DCA049, DCA059, DCA071**: do not redirect calls to their own enclosing configuration, string comparison, encoding, character, generic or cancellation-token overload.
+- **DCA022, DCA056, DCA073, DCA074, DCA079, DCA081**: do not suggest replacing collection operations with an enclosing indexer, property getter or lookup method. This prevents recursive implementations when a custom collection implements one operation in terms of another.
+- Added a shared semantic guard that compares original method definitions (including generic constructions, reduced extension methods and property getters), and regression tests with non-recursive positive controls for all twelve rules, plus Fix All regressions for DCA059 and DCA071.
+
 ### 🧰 26 new rules: Microsoft's modern code-quality rules, for .NET Framework
 
 .NET Framework projects do not get many of the code-quality rules that Microsoft ships with modern .NET. DCA059–DCA084 bring 25 of those CA rules, and WFO1000 (the Windows Forms designer rule of .NET 9), to .NET Framework projects. Like DCA055, DCA056 and DCA058, they **run only in .NET Framework projects**: on modern .NET, the original rule reports the same code, so nothing is reported twice. 20 of them have a code fix, and all of those support Fix All; the other 6 only report, because the right change depends on what the code means.

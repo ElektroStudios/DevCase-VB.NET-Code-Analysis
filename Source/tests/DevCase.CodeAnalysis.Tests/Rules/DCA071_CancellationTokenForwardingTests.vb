@@ -58,6 +58,67 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Tests
 #Region " Test Methods "
 
         ''' <summary>
+        ''' Verifies that Fix All forwards tokens at call sites but not in the forwarding overload itself.
+        ''' </summary>
+        '''
+        ''' <returns>
+        ''' A <see cref="Task"/> that represents the asynchronous test.
+        ''' </returns>
+        <Fact>
+        Public Async Function FixAll_PreservesTheForwardingOverload() As Task
+            Dim fixedText As String = Await AnalyzerTestHost.ApplyFixAllInDocumentAsync(Analyzer, Provider, "
+Imports System.Threading
+
+Public Class C
+    Public Shared Function Read(count As Integer) As Integer
+        Return count
+    End Function
+
+    Public Shared Function Read(count As Integer, token As CancellationToken) As Integer
+        token.ThrowIfCancellationRequested()
+        Return Read(count)
+    End Function
+
+    Public Shared Function Other(count As Integer, token As CancellationToken) As Integer
+        Return Read(count) + Read(1)
+    End Function
+End Class
+", "DCA071.Forward", targetNetFramework:=True).ConfigureAwait(True)
+            Assert.Contains("Return Read(count)", fixedText, StringComparison.Ordinal)
+            Assert.Contains("Return Read(count, token) + Read(1, token)", fixedText, StringComparison.Ordinal)
+            Await AnalyzerTestHost.VerifyAnalyzerAsync(Analyzer, fixedText, targetNetFramework:=True).ConfigureAwait(True)
+        End Function
+
+        ''' <summary>
+        ''' Verifies that a replacement does not call its own enclosing member, while other callers remain eligible.
+        ''' </summary>
+        '''
+        ''' <returns>
+        ''' A <see cref="Task"/> that represents the asynchronous test.
+        ''' </returns>
+        <Fact>
+        Public Async Function DoesNotReport_ReplacementWouldIntroduceRecursion() As Task
+            Await AnalyzerTestHost.VerifyAnalyzerAsync(Analyzer, "
+Imports System.Threading
+
+Public Class C
+    Public Shared Function Read(count As Integer) As Integer
+        Return count
+    End Function
+
+    Public Shared Function Read(count As Integer, cancellationToken As CancellationToken) As Integer
+        cancellationToken.ThrowIfCancellationRequested()
+        Return Read(count)
+    End Function
+
+    Public Shared Function Other(count As Integer, cancellationToken As CancellationToken) As Integer
+        Return [|Read|](count)
+    End Function
+End Class
+", targetNetFramework:=True).ConfigureAwait(True)
+        End Function
+
+        ''' <summary>
         ''' Verifies that rule DCA071 reports calls with an omitted optional token or an overload that takes one, and ignores calls
         ''' that pass a token, methods without a token and lambdas without a token.
         ''' </summary>

@@ -72,6 +72,32 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Tests
 #Region " Test Methods "
 
         ''' <summary>
+        ''' Verifies that a replacement does not call its own enclosing member, while other callers remain eligible.
+        ''' </summary>
+        '''
+        ''' <returns>
+        ''' A <see cref="Task"/> that represents the asynchronous test.
+        ''' </returns>
+        <Fact>
+        Public Async Function DoesNotReport_ReplacementWouldIntroduceRecursion() As Task
+            Await AnalyzerTestHost.VerifyAnalyzerAsync(Analyzer, "
+Public Class C
+    Public Shared Function Matches(value As String) As Boolean
+        Return value.Length > 0
+    End Function
+
+    Public Shared Function Matches(value As String, comparison As StringComparison) As Boolean
+        Return Matches(value)
+    End Function
+
+    Public Shared Function Other(value As String) As Boolean
+        Return [|Matches(value)|]
+    End Function
+End Class
+").ConfigureAwait(True)
+        End Function
+
+        ''' <summary>
         ''' Verifies that rule DCA009 reports omitted comparisons available through an overload or an optional parameter.
         ''' </summary>
         '''

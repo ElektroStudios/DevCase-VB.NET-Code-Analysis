@@ -145,7 +145,8 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             Dim replacement As String = $"{receiver}{lookupName}({item.Syntax})"
             Dim speculative As IMethodSymbol = TryCast(UtilSpeculativeBinding.GetSymbol(invocation.SemanticModel, invocation.Syntax.SpanStart, replacement), IMethodSymbol)
             If speculative Is Nothing OrElse Not speculative.Name.Equals(lookupName, StringComparison.Ordinal) OrElse
-               speculative.ReturnType.SpecialType <> SpecialType.System_Boolean OrElse speculative.Parameters.Length <> 1 Then
+               speculative.ReturnType.SpecialType <> SpecialType.System_Boolean OrElse speculative.Parameters.Length <> 1 OrElse
+               UtilSpeculativeBinding.ReferencesEnclosingMember(invocation.SemanticModel, invocation.Syntax.SpanStart, speculative) Then
                 Exit Sub
             End If
 

@@ -8,6 +8,7 @@ Option Infer Off
 
 #Region " Imports "
 
+Imports System.Collections.Generic
 Imports System.Collections.Immutable
 Imports System.Globalization
 Imports System.Linq
@@ -15,6 +16,7 @@ Imports System.Linq
 Imports Microsoft.CodeAnalysis
 Imports Microsoft.CodeAnalysis.Diagnostics
 Imports Microsoft.CodeAnalysis.Operations
+Imports Microsoft.CodeAnalysis.VisualBasic.Syntax
 
 #End Region
 
@@ -311,7 +313,9 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             Dim insertIndex As Integer
             Dim insertsAppend As Boolean
             Dim overload As IMethodSymbol = EncodingAnalyzer.FindEncodingOverload(method, encodingType, insertIndex, insertsAppend)
-            If overload Is Nothing Then
+            If overload Is Nothing OrElse UtilSpeculativeBinding.ReferencesEnclosingMember(context.Operation.SemanticModel,
+                                                                                            context.Operation.Syntax.SpanStart, overload) OrElse
+               EncodingAnalyzer.WouldIntroduceRecursion(context.Operation, overload, insertIndex, insertsAppend) Then
                 Exit Sub
             End If
 
@@ -327,6 +331,66 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
                 Add(EncodingAnalyzer.ImplicitEncodingPropertyKey, implicitEncoding)
             context.ReportDiagnostic(Diagnostic.Create(DevCaseDescriptors.EncodingNotSpecified, context.Operation.Syntax.GetLocation(), properties, display))
         End Sub
+
+        ''' <summary>
+        ''' Checks whether an encoding choice binds to the enclosing member rather than to the matched overload.
+        ''' </summary>
+        '''
+        ''' <param name="operation">
+        ''' The original invocation or object creation.
+        ''' </param>
+        ''' <param name="overload">
+        ''' The overload that accepts an encoding.
+        ''' </param>
+        ''' <param name="insertIndex">
+        ''' The position where the new argument or arguments are inserted.
+        ''' </param>
+        ''' <param name="insertsAppend">
+        ''' Whether the overload also requires an append argument.
+        ''' </param>
+        ''' <returns>
+        ''' <see langword="True"/> if any offered encoding choice would reference an enclosing member.
+        ''' </returns>
+        Private Shared Function WouldIntroduceRecursion(operation As IOperation, overload As IMethodSymbol,
+                                                         insertIndex As Integer, insertsAppend As Boolean) As Boolean
+
+            Dim syntax As SyntaxNode = operation.Syntax
+            Dim argumentList As ArgumentListSyntax = Nothing
+            If TypeOf syntax Is InvocationExpressionSyntax Then
+                argumentList = DirectCast(syntax, InvocationExpressionSyntax).ArgumentList
+            ElseIf TypeOf syntax Is ObjectCreationExpressionSyntax Then
+                argumentList = DirectCast(syntax, ObjectCreationExpressionSyntax).ArgumentList
+            End If
+            If argumentList Is Nothing Then
+                Return False
+            End If
+
+            Dim model As SemanticModel = operation.SemanticModel
+            Dim position As Integer = syntax.SpanStart
+            Dim named As Boolean = argumentList.Arguments.Any(Function(arg As ArgumentSyntax) arg.IsNamed)
+            Dim text As String = syntax.ToString()
+            Dim prefix As String = text.Substring(0, argumentList.SpanStart - position)
+            Dim suffix As String = text.Substring(argumentList.Span.End - position)
+
+            ' UTF8Encoding is more specific than Encoding and can select a different overload.
+            ' Encoding.UTF8 and Encoding.Default both have the declared type Encoding.
+            For Each value As String In {"New Global.System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier:=False)", "Global.System.Text.Encoding.UTF8"}
+                Dim arguments As List(Of String) = argumentList.Arguments.Select(Function(arg As ArgumentSyntax) arg.ToString()).ToList()
+                Dim additions As New List(Of String)()
+                If insertsAppend Then
+                    additions.Add(If(named, $"{UtilAnalyzerSyntax.EscapeIdentifier(overload.Parameters(insertIndex).Name)}:=False", "False"))
+                End If
+                Dim encodingName As String = UtilAnalyzerSyntax.EscapeIdentifier(overload.Parameters(insertIndex + If(insertsAppend, 1, 0)).Name)
+                additions.Add(If(named, $"{encodingName}:={value}", value))
+                arguments.InsertRange(If(named, arguments.Count, Math.Min(insertIndex, arguments.Count)), additions)
+
+                Dim replacement As String = $"{prefix}({String.Join(", ", arguments)}){suffix}"
+                If UtilSpeculativeBinding.ReferencesEnclosingMember(model, position, UtilSpeculativeBinding.GetSymbol(model, position, replacement)) Then
+                    Return True
+                End If
+            Next value
+            Return False
+        End Function
 
 #End Region
 

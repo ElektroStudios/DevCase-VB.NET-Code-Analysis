@@ -185,6 +185,13 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
                 Exit Sub
             End If
 
+            Dim model As SemanticModel = invocation.SemanticModel
+            Dim position As Integer = invocation.Syntax.SpanStart
+            Dim replacementProperty As IPropertySymbol = UtilAnalyzerSemantic.FindInstanceProperty(model, position, source.Type, propertyName)
+            If UtilSpeculativeBinding.ReferencesEnclosingMember(model, position, replacementProperty) Then
+                Exit Sub
+            End If
+
             Dim properties As ImmutableDictionary(Of String, String) =
                 ImmutableDictionary(Of String, String).Empty.Add(AnyInsteadOfEmptinessCheckAnalyzer.PropertyNamePropertyKey, propertyName)
             If isStaticForm Then

@@ -75,6 +75,40 @@ End Class
 #Region " Test Methods "
 
         ''' <summary>
+        ''' Verifies that a replacement does not call its own enclosing member, while other callers remain eligible.
+        ''' </summary>
+        '''
+        ''' <returns>
+        ''' A <see cref="Task"/> that represents the asynchronous test.
+        ''' </returns>
+        <Fact>
+        Public Async Function DoesNotReport_ReplacementWouldIntroduceRecursion() As Task
+            Await AnalyzerTestHost.VerifyAnalyzerAsync(Analyzer, "
+Public Class C
+    Implements IEnumerable(Of Integer)
+
+    Public ReadOnly Property IsEmpty As Boolean
+        Get
+            Return Not Enumerable.Any(Me)
+        End Get
+    End Property
+
+    Public Function HasItems() As Boolean
+        Return [|Enumerable.Any(Me)|]
+    End Function
+
+    Public Function GetEnumerator() As IEnumerator(Of Integer) Implements IEnumerable(Of Integer).GetEnumerator
+        Return Enumerable.Range(0, 1).GetEnumerator()
+    End Function
+
+    Private Function GetEnumeratorCore() As IEnumerator Implements IEnumerable.GetEnumerator
+        Return Me.GetEnumerator()
+    End Function
+End Class
+", targetNetFramework:=True).ConfigureAwait(True)
+        End Function
+
+        ''' <summary>
         ''' Verifies that rule DCA056 reports <c>Any()</c> on collections with an <c>IsEmpty</c>, <c>Length</c> or <c>Count</c> 
         ''' property in a .NET Framework project, in both call forms.
         ''' </summary>

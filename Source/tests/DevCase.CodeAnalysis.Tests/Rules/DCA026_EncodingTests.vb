@@ -75,6 +75,38 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Tests
 #Region " Test Methods "
 
         ''' <summary>
+        ''' Verifies that a replacement does not call its own enclosing member, while other callers remain eligible.
+        ''' </summary>
+        '''
+        ''' <returns>
+        ''' A <see cref="Task"/> that represents the asynchronous test.
+        ''' </returns>
+        <Fact>
+        Public Async Function DoesNotReport_ReplacementWouldIntroduceRecursion() As Task
+            Await AnalyzerTestHost.VerifyAnalyzerAsync(Analyzer, "
+Imports System.Text
+
+Public Class C
+    Public Shared Function ReadText(path As String) As String
+        Return path
+    End Function
+
+    Public Shared Function ReadText(path As String, encoding As Encoding) As String
+        Return ReadText(path)
+    End Function
+
+    Public Shared Function ReadText(path As String, encoding As UTF8Encoding) As String
+        Return ReadText(path)
+    End Function
+
+    Public Shared Function Other(path As String) As String
+        Return [|ReadText(path)|]
+    End Function
+End Class
+").ConfigureAwait(True)
+        End Function
+
+        ''' <summary>
         ''' Verifies that rule DCA026 reports text APIs that have an overload with an encoding, and skips calls that already pass one.
         ''' </summary>
         '''

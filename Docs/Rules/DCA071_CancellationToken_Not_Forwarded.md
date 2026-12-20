@@ -24,6 +24,8 @@ The enclosing method, or the innermost enclosing lambda, must have **exactly one
 
 Calls that already pass a token (`CancellationToken.None` included: it says that not forwarding is intended), and calls that expand a `ParamArray`, are not reported. The rule is only reported when the call with the token binds to the expected method.
 
+A forwarding call inside the token-taking overload is not reported if adding the token would change the target to that same enclosing overload.
+
 ## ❌ Non-compliant
 
 ```vb

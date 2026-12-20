@@ -165,7 +165,8 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
 
             Dim speculative As IMethodSymbol = TryCast(UtilSpeculativeBinding.GetSymbol(model, replaced.SpanStart, genericCall), IMethodSymbol)
             If speculative Is Nothing OrElse Not SymbolEqualityComparer.Default.Equals(speculative.OriginalDefinition, overload) OrElse
-               Not SymbolEqualityComparer.Default.Equals(speculative.TypeArguments(0), target) Then
+               Not SymbolEqualityComparer.Default.Equals(speculative.TypeArguments(0), target) OrElse
+               UtilSpeculativeBinding.ReferencesEnclosingMember(model, syntax.SpanStart, speculative) Then
                 Exit Sub
             End If
 

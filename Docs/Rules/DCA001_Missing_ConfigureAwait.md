@@ -17,6 +17,8 @@ Reusable library code must not capture the caller's synchronization context. If 
 
 The analyzer first applies a fast syntactic check (the awaited expression already ends with `.ConfigureAwait(...)`), then asks the semantic model whether the awaited type, or one of its base types or generic constraints, declares an instance `ConfigureAwait(Boolean)` method. That excludes awaitables that cannot be configured (no false positives, no uncompilable fixes).
 
+A custom awaitable is not reported inside its own `ConfigureAwait` implementation if appending `ConfigureAwait(False)` would call that implementation recursively.
+
 ## ❌ Non-compliant
 
 ```vb

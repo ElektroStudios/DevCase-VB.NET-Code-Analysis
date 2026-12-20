@@ -35,6 +35,8 @@ Not reported:
 | Interfaces that inherit `Count` from two interfaces (`ICollection(Of T)` and `IReadOnlyCollection(Of T)`) | `items.Count` would be ambiguous and would not compile |
 | `ImmutableArray(Of T).Any()` | It calls `ImmutableArrayExtensions.Any`, not `Enumerable.Any` |
 
+A call is not reported if the chosen size or emptiness property is the getter that contains the call.
+
 ## ❌ Non-compliant
 
 ```vb

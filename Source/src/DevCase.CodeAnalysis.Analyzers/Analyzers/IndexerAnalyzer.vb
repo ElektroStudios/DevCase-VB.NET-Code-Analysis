@@ -195,6 +195,38 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             Dim canFix As Boolean = Not methodName.Equals("Last", StringComparison.Ordinal) OrElse
                                     (countName IsNot Nothing AndAlso UtilAnalyzerSyntax.IsSimpleReference(access.Expression) AndAlso TypeOf receiverSymbol IsNot IMethodSymbol)
 
+            ' A user-defined default property can implement its lookup by enumerating the collection.
+            ' Replacing that enumeration with the same indexer would make the getter recursive.
+            Dim model As SemanticModel = context.SemanticModel
+            Dim position As Integer = invocation.SpanStart
+            Dim receiver As String = access.Expression.WithoutTrivia().ToFullString()
+            If TypeOf access.Expression IsNot InvocationExpressionSyntax AndAlso TypeOf receiverSymbol Is IMethodSymbol Then
+                receiver = $"{receiver}()"
+            End If
+
+            Dim index As String
+            Select Case methodName
+                Case "First"
+                    index = "0"
+                Case "Last"
+                    If countName IsNot Nothing AndAlso UtilSpeculativeBinding.ReferencesEnclosingMember(model, position,
+                        UtilAnalyzerSemantic.FindInstanceProperty(model, position, receiverType, countName)) Then
+                        Exit Sub
+                    End If
+                    index = $"{receiver}.{countName} - 1"
+                Case Else
+                    index = invocation.ArgumentList.Arguments(0).GetExpression().WithoutTrivia().ToFullString()
+            End Select
+
+            Dim replacement As ISymbol = If(canFix, UtilSpeculativeBinding.GetSymbol(model, position, $"{receiver}({index})"), Nothing)
+            If UtilSpeculativeBinding.ReferencesEnclosingMember(model, position, replacement) OrElse
+               (replacement Is Nothing AndAlso IndexerAnalyzer.GetAccessibleProperties(receiverType).Any(
+                    Function(p As IPropertySymbol) p.IsIndexer AndAlso p.Parameters.Length = 1 AndAlso
+                                                   p.Parameters(0).Type.SpecialType = SpecialType.System_Int32 AndAlso
+                                                   UtilSpeculativeBinding.ReferencesEnclosingMember(model, position, p))) Then
+                Exit Sub
+            End If
+
             Dim properties As ImmutableDictionary(Of String, String) = ImmutableDictionary(Of String, String).Empty.
                 Add(IndexerAnalyzer.CanFixPropertyKey, canFix.ToString(CultureInfo.InvariantCulture)).
                 Add(IndexerAnalyzer.CountPropertyPropertyKey, If(countName, String.Empty))
