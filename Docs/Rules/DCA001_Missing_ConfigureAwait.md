@@ -12,7 +12,7 @@ Reports `Await` expressions whose awaited value exposes a `ConfigureAwait(Boolea
 
 ## 💡 Why
 
-When an incomplete `Task` or `ValueTask` is awaited, the continuation normally attempts to resume on the current synchronization context or a non-default task scheduler, if present. Capturing the context unnecessarily can incur overhead and contribute to deadlocks when the context is blocked waiting for the asynchronous operation to complete.
+When an asynchronous method awaits a [Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task) directly, continuation usually occurs in the same thread that created the task, depending on the async context. This behavior can be costly in terms of performance and can result in a deadlock on the UI thread. Consider calling [Task.ConfigureAwait(Boolean)](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task.configureawait#system-threading-tasks-task-configureawait\(system-boolean\)) to signal your intention for continuation.
 
 Calling `ConfigureAwait(True)` explicitly preserves the default behavior for these standard awaitables. This is appropriate when the continuation needs the captured context, such as when updating WinForms or WPF controls, or when the default behavior is intentional. Calling `ConfigureAwait(False)` avoids capturing that context and is often appropriate in reusable library code. It does not guarantee a different thread or prevent every deadlock.
 

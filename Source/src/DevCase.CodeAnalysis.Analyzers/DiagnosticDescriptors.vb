@@ -82,7 +82,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryReliability,
             defaultSeverity:=DiagnosticSeverity.Warning,
             isEnabledByDefault:=True,
-            description:="When an incomplete Task or ValueTask is awaited, the continuation normally attempts to resume on the current synchronization context or a non-default task scheduler, if present. Capturing the context unnecessarily can incur overhead and contribute to deadlocks when the context is blocked waiting for the asynchronous operation to complete. Use ConfigureAwait(True) when the default behavior is intentional or the continuation needs the captured context (for example, to access UI controls), and ConfigureAwait(False) when context capture is unnecessary, as is often the case in reusable library code.")
+            description:="When an asynchronous method awaits a Task directly, continuation usually occurs in the same thread that created the task, depending on the async context. This behavior can be costly in terms of performance and can result in a deadlock on the UI thread. Consider calling Task.ConfigureAwait(Boolean) to signal your intention for continuation.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.TaskResultAccess"/>.
@@ -816,7 +816,7 @@ Namespace DevCase.Core.Diagnostics.Dotnet.CodeAnalysis.Analyzers
             category:=DevCaseDescriptors.CategoryReliability,
             defaultSeverity:=DiagnosticSeverity.Warning,
             isEnabledByDefault:=True,
-            description:="A parameter of a non-nullable value type (Integer, Date, a Structure...) can never be Nothing, so a guard that throws ArgumentNullException for it is dead code or, with 'value = Nothing', a check for the default value (0, #12:00:00 AM#...) that reports the wrong exception. This rule analyzes classic exception-throwing guards in .NET Framework projects only.")
+            description:="A parameter of a non-nullable value type (Integer, Date, a Structure...) can never be Nothing, so a guard that throws ArgumentNullException for it is dead code or, with 'value = Nothing', a check for the default value (0, #12:00:00 AM#...) that reports the wrong exception. This rule applies only to .NET Framework projects.")
 
         ''' <summary>
         ''' The descriptor of rule <see cref="DiagnosticIds.TaskContinuationOptionsAsState"/>.
